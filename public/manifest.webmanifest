@@ -4,7 +4,7 @@
   "categories": ["lifestyle", "food"],
   "short_name": "Hookah Hub",
   "description": "Каталог кальянных миксов и табаков с оценками сообщества",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "lang": "ru",
   "start_url": "/#/",
   "scope": "/",

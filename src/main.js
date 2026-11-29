@@ -9,6 +9,7 @@ import { installFavHandler, syncFavButtons } from './components.js';
 import { applyTheme } from './theme.js';
 import { initPwa, bindInstallButton, maybeAutoInstallSheet } from './lib/pwa.js';
 import { startSplash, hideSplash } from './splash.js';
+import { initPushAsk } from './lib/push.js';
 import { initUpdates } from './lib/update.js';
 
 import { HomePage } from './pages/home.js';
@@ -135,6 +136,7 @@ async function boot() {
     if (!document.getElementById('view')?.children.length) { current = null; route(); }
     hideSplash();
     setTimeout(maybeAutoInstallSheet, 2500);
+    initPushAsk();
     // OAuth/PKCE возвращает ?code=… — после обмена чистим адрес
     if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + (location.hash || '#/profile'));
 }
