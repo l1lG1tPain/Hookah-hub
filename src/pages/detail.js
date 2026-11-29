@@ -6,6 +6,7 @@ import { pickMix } from './compare.js';
 import { DEMO } from '../lib/supabase.js';
 import { state, myScore, setRating, subscribe, refreshUser } from '../lib/store.js';
 import { favButton, distribution, card, scoreBadge } from '../components.js';
+import { onShelf, toggleShelf } from '../lib/shelf.js';
 import { hasRating, votesLeft, MIN_VOTES } from '../lib/rating.js';
 
 const SEG_COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
@@ -28,6 +29,11 @@ export function DetailPage(el, type, id) {
           <div class="rate__opts">${[...SCORES].reverse().map(({ n, label, emoji }) =>
               html`<button class="rate__opt ${mine === n ? 'on' : ''}" data-score="${n}"><span class="rate__emoji">${emoji}</span><span>${label}</span></button>`)}</div>
         </div>`;
+    }
+
+    function shelfButton() {
+        const on = onShelf(id);
+        return html`<button type="button" class="btn btn--sm ${on ? 'btn--ghost' : 'btn--accent'}" data-shelf aria-pressed="${on}">${on ? 'На полке ✓' : html`${icon('plus')} На полку`}</button>`;
     }
 
     function composition(ing) {
@@ -68,6 +74,7 @@ export function DetailPage(el, type, id) {
               <h1 class="display display--sm">${x.name}</h1>
               ${x.tags?.length ? html`<div class="card__tags">${x.tags.map((t) => html`<span class="tag">${t}</span>`)}</div>` : ''}
               ${type === 'mix' ? html`<div id="author" class="author-slot"></div>` : ''}
+              ${type === 'tobacco' ? html`<div class="shelf-slot">${shelfButton()}</div>` : ''}
               <button class="detail__quick" data-jump>${scoreBadge(x)} ${x.votes ? votesText(x.votes) : 'Нет оценок'}${myScore(type, id) ? html` · ваша: ${SCORES.find((q) => q.n === myScore(type, id)).emoji}` : ''}</button>
             </header>
 
@@ -116,6 +123,7 @@ export function DetailPage(el, type, id) {
           ${a ? html`<a class="author-chip" href="#/author?id=${a.id}">${avatar(a, 'avatar--xs')}<span>Автор: <b>${a.name}</b></span>${icon('chevron')}</a>`
               : html`<span class="author-chip author-chip--static">${avatar({ name: 'Hookah Hub' }, 'avatar--xs')}<span>Автор: <b>Hookah Hub</b></span></span>`}
           ${mine && !DEMO ? html`<button class="btn btn--sm btn--ghost" id="photoMix">${icon('plus')} Фото</button>` : ''}
+          ${mine ? html`<a class="btn btn--sm btn--ghost" href="#/create?id=${encodeURIComponent(item.id)}">Изменить</a>` : ''}
           ${mine ? html`<button class="btn btn--sm btn--ghost danger" id="delMix">${icon('trash')} Удалить</button>` : ''}`);
         box.querySelector('#photoMix')?.addEventListener('click', changePhoto);
         box.querySelector('#delMix')?.addEventListener('click', confirmDelete);
@@ -161,7 +169,7 @@ export function DetailPage(el, type, id) {
             item = type === 'mix' ? await getMix(id) : await getTobacco(id);
         } catch (e) { console.error(e); item = undefined; }
         if (!item) {
-            setHTML(el, html`<div class="empty empty--page"><img src="/icons/192.png" alt="">
+            setHTML(el, html`<div class="empty empty--page"><img src="/icons/icon-192.png" alt="">
               <b>${item === null ? 'Не нашли такую позицию' : 'Не удалось загрузить'}</b>
               <a class="btn" href="#/">На главную</a></div>`);
             return;
@@ -172,6 +180,11 @@ export function DetailPage(el, type, id) {
 
     el.addEventListener('click', async (e) => {
         if (e.target.closest('[data-jump]')) { el.querySelector('#rate-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        if (e.target.closest('[data-shelf]')) {
+            toast(toggleShelf(id) ? 'Добавили на полку' : 'Убрали с полки');
+            setHTML(el.querySelector('.shelf-slot'), shelfButton());
+            return;
+        }
         const b = e.target.closest('[data-score]');
         if (!b) return;
         const n = Number(b.dataset.score);

@@ -52,6 +52,6 @@ export function drawQr(ctx, x, y, size, url, logo = null) {
 /** Готовый canvas с QR (для показа в шторке и сохранения). px — сторона в пикселях. */
 export async function makeQrCanvas(url, px = 720) {
     const c = Object.assign(document.createElement('canvas'), { width: px, height: px });
-    drawQr(c.getContext('2d'), 0, 0, px, url, await loadImg('/icons/192.png'));
+    drawQr(c.getContext('2d'), 0, 0, px, url, await loadImg('/icons/icon-192.png'));
     return c;
 }

@@ -7,7 +7,7 @@ import { DEMO } from './lib/supabase.js';
 import { initAuth, subscribe, state } from './lib/store.js';
 import { installFavHandler, syncFavButtons } from './components.js';
 import { applyTheme } from './theme.js';
-import { initPwa } from './lib/pwa.js';
+import { initPwa, bindInstallButton, maybeAutoInstallSheet } from './lib/pwa.js';
 import { startSplash, hideSplash } from './splash.js';
 import { initUpdates } from './lib/update.js';
 
@@ -21,10 +21,12 @@ import { AuthorPage } from './pages/author.js';
 import { ComparePage } from './pages/compare.js';
 import { VenuePage } from './pages/venue.js';
 import { RatingsPage } from './pages/ratings.js';
+import { ShelfPage } from './pages/shelf.js';
 
 const routes = {
     '/': HomePage,
     '/top': TopPage,
+    '/shelf': ShelfPage,
     '/favorites': FavoritesPage,
     '/profile': ProfilePage,
     '/create': CreatePage,
@@ -39,6 +41,7 @@ const routes = {
 const NAV = [
     ['/', 'Главная', 'home'],
     ['/top', 'Топ', 'trophy'],
+    ['/shelf', 'Полка', 'shelf'],
     ['/favorites', 'Избранное', 'heart'],
     ['/profile', 'Профиль', 'user'],
 ];
@@ -60,8 +63,9 @@ function shell() {
     setHTML(app, html`
       <header class="appbar">
         <div class="appbar__in">
-          <a class="logo" href="#/"><img src="/icons/192.png" alt=""><span>Hookah<b>Hub</b></span></a>
+          <a class="logo" href="#/"><img src="/icons/icon-192.png" alt=""><span>Hookah<b>Hub</b></span></a>
           <nav class="topnav">${NAV.map(([p, l]) => html`<a href="#${p}" data-nav="${p}">${l}</a>`)}</nav>
+          <button class="icon-btn appbar__install" id="installBtn" type="button" aria-label="Установить приложение" title="Установить приложение" hidden>📲</button>
           <div class="appbar__user" id="userSlot"></div>
         </div>
       </header>
@@ -115,6 +119,7 @@ async function boot() {
     applyTheme();
     protectMedia();
     shell();
+    bindInstallButton(document.getElementById('installBtn'));
     installFavHandler();
     subscribe(paintUser);
     // Если оболочку отдали по адресу /m/<id> или /t/<id> (старый service worker, офлайн) — переводим в хэш-маршрут,
@@ -129,6 +134,7 @@ async function boot() {
     // страховка: если к этому моменту страница осталась пустой (первый заход без аккаунта) — рисуем заново
     if (!document.getElementById('view')?.children.length) { current = null; route(); }
     hideSplash();
+    setTimeout(maybeAutoInstallSheet, 2500);
     // OAuth/PKCE возвращает ?code=… — после обмена чистим адрес
     if (location.search.includes('code=')) history.replaceState(null, '', location.pathname + (location.hash || '#/profile'));
 }

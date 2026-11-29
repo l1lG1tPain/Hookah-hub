@@ -9,11 +9,12 @@ import { state } from './store.js';
 import { compressImage } from './photo.js';
 import { venueShareSheet } from './venueShare.js';
 
-export async function venuesBlock(box) {
+export async function venuesBlock(box, onList) {
     const paint = async () => {
         let list = [];
         try { list = await myVenues(); } catch { setHTML(box, html`<div class="empty"><b>Не удалось загрузить</b></div>`); return; }
         list = list.filter((v) => !v.archived);
+        onList?.(list);
         setHTML(box, html`
           <div class="block__head"><h2 class="h2">Мои заведения</h2><button class="btn btn--sm btn--accent" id="vNew">${icon('plus')} Добавить</button></div>
           ${list.length ? html`<div class="rows">${list.map((v) => html`<div class="vcard">

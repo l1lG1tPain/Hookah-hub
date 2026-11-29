@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { html, raw, icon, brandIcon, setHTML, toast, sheet, toNode, avatar } from '../lib/ui.js';
-import { listMixes, myVenues, clearProfile } from '../lib/api.js';
+import { listMixes, clearProfile } from '../lib/api.js';
 import { loadRatingRows } from './ratings.js';
 import {
     state, subscribe, signInWithGoogle, sendEmailCode, verifyEmailCode,
@@ -15,6 +15,7 @@ import { card } from '../components.js';
 import { getTheme, setTheme } from '../theme.js';
 import { installCard, installMode, bindInstall } from '../lib/pwa.js';
 import { pushMode, pushState, enablePush, disablePush, setPrefs } from '../lib/push.js';
+import { akulkaBlock, aboutBlock } from '../lib/akulka.js';
 
 const PROVIDERS = { telegram: 'Telegram', google: 'Google', email: 'почту' };
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -42,7 +43,7 @@ export function ProfilePage(el) {
 function guest(el) {
     setHTML(el, html`<div class="profile profile--guest">
       <section class="auth">
-        <img class="auth__mascot" src="/icons/512.png" alt="">
+        <img class="auth__mascot" src="/icons/icon-512.png" alt="">
         <h1 class="display display--sm">Ваш профиль<br><em>в Hookah Hub</em></h1>
         <ul class="perks">
           <li>${icon('heart')} Избранное на всех устройствах</li>
@@ -69,6 +70,8 @@ function guest(el) {
         ${installCard()}
         <p class="auth__note">Регистрация не нужна — аккаунт создастся при первом входе. Мы не публикуем ваши контакты.</p>
       </section>
+      ${akulkaBlock()}
+      ${aboutBlock()}
     </div>`);
 
     const $ = (s) => el.querySelector(s);
@@ -209,8 +212,14 @@ function user(el) {
             ${[['dark', 'Тёмная', 'moon'], ['light', 'Светлая', 'sun'], ['auto', 'Авто', 'auto']].map(([k, l, i]) =>
                 html`<button data-theme="${k}" aria-selected="${theme === k}">${icon(i)} <span>${l}</span></button>`)}
           </div>
+          <div class="seg seg--sm seg--full seg--old" id="themeOld">
+            ${[['old-dark', 'Old dark', 'moon'], ['old-light', 'Old light', 'sun']].map(([k, l, i]) =>
+                html`<button data-theme="${k}" aria-selected="${theme === k}">${icon(i)} <span>${l}</span></button>`)}
+          </div>
         </div>
       </section>
+      ${akulkaBlock()}
+      ${aboutBlock()}
       <button class="btn btn--danger btn--block" id="logout">${icon('logout')} Выйти из аккаунта</button>
       <p class="foot muted small">Hookah Hub · сделано с 🦈 для любителей кальяна<br><a href="/privacy.html" target="_blank">Конфиденциальность</a> · <a href="/terms.html" target="_blank">Условия</a></p>
     </div>`);
@@ -222,14 +231,15 @@ function user(el) {
     $('#avatarBtn')?.addEventListener('click', () => editAvatar(u));
     $('#copyHandle')?.addEventListener('click', () => copyText('@' + u.handle));
     $('#logout').onclick = async () => { await signOut(); toast('Вы вышли из аккаунта'); };
-    $('#theme').onclick = (e) => {
+    const pickTheme = (e) => {
         const b = e.target.closest('[data-theme]'); if (!b) return;
         setTheme(b.dataset.theme);
-        $('#theme').querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', x === b));
+        el.querySelectorAll('#theme button, #themeOld button').forEach((x) => x.setAttribute('aria-selected', x === b));
     };
+    $('#theme').onclick = pickTheme;
+    $('#themeOld').onclick = pickTheme;
     pushBlock($('#pushBox'));
-    venueTiles($('#venuesBox'));
-    venuesBlock($('#venuesManage'));
+    venuesBlock($('#venuesManage'), (list) => venueTile($('#venuesBox'), list));
     loadMyRatings($('#myRatings'), $('#allRatings'));
     loadMyMixes($('#myMixes'), u.id);
 }
@@ -248,12 +258,9 @@ async function copyText(text) {
     } catch { toast('Не удалось скопировать', 'err'); }
 }
 
-async function venueTiles(box) {
-    // Плитка-ссылка для быстрого входа + полный блок управления (название, ссылка, команда, QR)
-    try {
-        const list = await myVenues();
-        if (list.length === 1) setHTML(box, html`<a class="tile" href="#/venue?s=${list[0].slug}"><b>Мои заведения</b><span>${list[0].name}</span></a>`);
-    } catch { /* блок управления ниже всё равно покажется */ }
+// Плитка-ссылка для быстрого входа, когда заведение одно; перерисовывается вместе с блоком управления
+function venueTile(box, list) {
+    setHTML(box, list.length === 1 ? html`<a class="tile" href="#/venue?s=${list[0].slug}"><b>Мои заведения</b><span>${list[0].name}</span></a>` : '');
 }
 
 async function loadMyMixes(box, id) {

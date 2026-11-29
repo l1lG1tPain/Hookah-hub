@@ -6,7 +6,7 @@
 > и синхронизируйте его копию в claude.ai Project «Hookah hub» (doc `claude/ARCHITECTURE.md`).
 > Порядок обновления — в разделе [«Как поддерживать этот файл»](#как-поддерживать-этот-файл).
 
-_Последнее обновление: 2026-11-07 (личная страница `/u/<ник>` и стильный QR; ранее: ключ перевыпущен, пуши настроены; ранее: пуши, загрузка фото, свои табаки и бренды, новый подсчёт оценок, ссылки /m/ и /t/ с превью, «Забить», сравнение, подборки; ранее: Google-вход, PWA-установка, лоадер)._
+_Последнее обновление: 2026-11-30 (правка своего микса, `hh_update_mix`; «Моя полка», `#/shelf`; ранее 1.1.0: новые иконки, палитра «Neon Lounge» + Old dark/light, шит установки, Akulka Projects и «О приложении», Топ «Новые/Рейтинг», SW network-first для страницы; ранее 2026-11-07: личная страница `/u/<ник>` и стильный QR; ранее: ключ перевыпущен, пуши настроены; ранее: пуши, загрузка фото, свои табаки и бренды, новый подсчёт оценок, ссылки /m/ и /t/ с превью, «Забить», сравнение, подборки; ранее: Google-вход, PWA-установка, лоадер)._
 
 ---
 
@@ -70,7 +70,7 @@ Telegram ──► /api/tg-webhook ──────┘  (бот подтвер
 ```
 index.html                 оболочка; inline-скрипт ставит тему до загрузки (без мигания)
 package.json               скрипты: dev, dev:demo, build (vite + build-sw), netlify:dev
-build-sw.mjs               генерирует dist/sw.js (workbox): precache оболочки + кэш картинок
+build-sw.mjs               генерирует dist/sw.js (workbox): precache оболочки, навигации NetworkFirst (фоллбэк — precache index.html), кэш картинок
 netlify.toml               publish=dist, functions=netlify/functions, /api/* → functions, заголовки кэша,
                            SECRETS_SCAN_OMIT_KEYS для публичных значений Supabase (см. раздел 9)
 .env.example               список переменных окружения
@@ -82,7 +82,7 @@ public/
   push-sw.js               обработчик push/notificationclick; подключён в sw.js через importScripts
   og.png                   1200×630, превью сайта для мессенджеров
   privacy.html, terms.html страницы для Google OAuth (Branding)
-  icons/192.png, 512.png   логотип: акула с кальяном (используется и как аватар «Hookah Hub»)
+  icons/icon-*.png, maskable-*.png   логотип: акула с кальяном (icon-192 — и аватар «Hookah Hub»)
   icons/shark.webp         акула в худи (прозрачный фон): лоадер, карточка установки, картинка шаринга
   manifest.webmanifest
 
@@ -118,10 +118,11 @@ src/
   pages/
     home.js                «/»: приветствие, «Микс дня», табы Миксы/Табаки, кнопки 🔍 и ＋,
                            выезжающий поиск, сортировка, чипсы вкусов/брендов, сетка карточек
-    top.js                 «/top»: взвешенный рейтинг (Bayesian, m=5), топ-50
+    top.js                 «/top»: «Новые» (по умолчанию, 50 свежих) / «Рейтинг» (Bayesian, m=5, топ-50); миксы и табаки
     detail.js              «/mix?id=», «/tobacco?id=»: hero (у табака: «Табак · Бренд · Линейка»), автор,
                            состав, описание (у миксов и табаков), блок оценки, шаринг,
                            удаление своего микса, похожие миксы для табака
+    shelf.js               «/shelf»: табаки дома → «Можно забить» (+ «Случайный микс»), «Не хватает 1», «Не хватает 2 и больше»; свои табаки из миксов тоже ставятся на полку
     favorites.js           «/favorites»
     profile.js             «/profile»: вход (гость) или профиль: статистика, мои миксы, мои оценки, тема, выход
     create.js              «/create»: конструктор микса + шторка выбора табака
@@ -145,6 +146,7 @@ netlify/functions/
 supabase/
   migrations/20261106_supabase_auth.sql   Supabase Auth, RPC hh_*, RLS, админ-схема hh_admin
   migrations/20261106_user_mixes.sql      свои миксы, автор, hh_create_mix/hh_delete_mix
+  migrations/20261130_mix_update.sql      правка своего микса, hh_update_mix
   migrations/20261108_push_uploads_tobaccos.sql  push_subscriptions + hh_push_*, корзина Storage `user-images`
                                           (300 КБ, webp/jpeg/png, ≤40 файлов на пользователя), hh_set_image,
                                           hh_create_brand, hh_create_tobacco, hh_delete_tobacco, brands/tobaccos.created_by.
@@ -171,9 +173,11 @@ supabase/
 |---|---|---|
 | `#/` | HomePage | все |
 | `#/top` | TopPage | все |
+| `#/shelf` | ShelfPage («Моя полка») | все, вход не нужен |
 | `#/favorites` | FavoritesPage | гость видит призыв войти |
 | `#/profile` | ProfilePage | гость → экран входа |
 | `#/create` | CreatePage | гость → призыв войти |
+| `#/create?id=<uuid>` | CreatePage, правка | только автор микса; фото меняется на странице микса |
 | `#/author?id=<users.id>` или `#/author?h=<ник>` | AuthorPage | все (публичная ссылка `/u/<ник>` → share.js → `?h=`) |
 | `#/venue?s=<slug>` | VenuePage | все (публичная ссылка `/v/<slug>` → share.js → `?s=`; управление в профиле, `src/lib/venueManage.js`) |
 | `#/compare?a=<mix>&b=<mix>` | ComparePage | все |
@@ -247,6 +251,7 @@ supabase/
 | `hh_set_profile(handle, bio)` | auth | ник 3–20 `[a-z0-9_]`, зарезервированные слова запрещены, занят → ошибка; bio ≤160 |
 | `hh_authors(uuid[])` | anon | имена и аватары пачкой |
 | `hh_create_mix(title, description, tags[], ingredients jsonb)` | authenticated | проверки: название 2–60, 1–6 строк, сумма = 100, % > 0, табак существует, до 10 миксов в сутки. `ingredients: [{tobacco_id, percent} \| {custom_title, percent}]`. Публикует сразу |
+| `hh_update_mix(id, title, description, tags[], ingredients jsonb)` | authenticated | только свой микс; проверки как в create (без суточного лимита); состав заменяется целиком, оценки и избранное остаются |
 | `hh_delete_mix(id)` | authenticated | только свой микс; удаляет состав, оценки и избранное |
 | `hh_create_brand(name)` | authenticated | 2–40 символов; дубль (без регистра/знаков) возвращает существующий; до 5 новых в сутки |
 | `hh_create_tobacco(brand_id, name, line, tags[], description)` | authenticated | 2–60 символов; дубль в бренде возвращает существующий; линейка создаётся при необходимости; до 20 в сутки; `created_by` = автор |
@@ -321,6 +326,7 @@ Redirect URLs: `https://hookahhub.netlify.app/**`, `http://localhost:8888/**`, `
   (в закрытом виде `max-height:0; visibility:hidden`). Повторное нажатие закрывает панель и сбрасывает запрос.
   Фильтры главной хранятся в памяти модуля и переживают переходы между страницами.
   Списки на главной ограничены 60 карточками на запрос (сортировка и фильтры работают на сервере).
+- **«Моя полка» (`lib/shelf.js`):** id табаков в `localStorage` (`hh-shelf`), на сервер не уходят; кнопка «На полку» на странице табака и поиск на `#/shelf`. `matchShelf()` сверяет ингредиенты с полкой по паре «бренд + название» (пара уникальна, tobacco id не нужен); «свой табак» (без бренда) сверяется по названию без учёта регистра и лишних пробелов; микс без единого табака с полки не показывается. Ингредиенты грузятся постранично, миксы — порциями по 100 id; в каждом списке до 60 карточек.
 - **Поделиться:** `shareLink()`: превью, Telegram, WhatsApp, «Картинкой», ссылка, текст, системное меню. Ссылки делятся
   как `shareUrl(type,id)` = `/m/<id>` или `/t/<id>` (функция `share.js` отдаёт OG-превью и редиректит в хэш-маршрут): так превью
   работает в мессенджерах, а ссылка не зависит от `#`. Картинка (`sharecard.js`) содержит QR на эту же ссылку: в самой картинке ссылки
@@ -347,6 +353,8 @@ Redirect URLs: `https://hookahhub.netlify.app/**`, `http://localhost:8888/**`, `
 ### Лоадер, PWA и шаринг
 - **Лоадер (`#splash` в `index.html`)**: статичная разметка и inline-CSS, видна до загрузки бандла: акула, «Hookah Hub», бегущая фраза из `LOADING`, внизу `AKULKA PROJECTS`. `splash.js` крутит фразы и убирает лоадер после `initAuth()` (но не раньше 1,6 с).
 - **Приветствие** на главной: `makeGreeting()` выбирает одну фразу из пула по времени суток (ночь/утро/день/вечер) на загрузку страницы; имя подставляется вместо `{n}`, без имени хвост убирается.
+- **Шит установки (1.1)**: `installSheet()` в `pwa.js` — prompt (Android/desktop), iOS-шаги или ручные шаги через меню браузера. Сам всплывает один раз на телефоне на главной (`maybeAutoInstallSheet`, ключ `hh-install-sheet-seen`), дальше — кнопка 📲 в шапке (`bindInstallButton`) и карточка установки.
+- **Akulka Projects и «О приложении»** (`lib/akulka.js`) — внизу профиля (и гостя, и пользователя); иконки `public/icons/akulka/<id>.webp`, версий продуктов нет, версия приложения — из `package.json`.
 - **Установка PWA**: `initPwa()` ловит `beforeinstallprompt`/`appinstalled`; `installMode()` → `'prompt'` (Android/desktop), `'ios'` или `null` (уже установлено/не поддерживается). Установленное определяется по `display-mode: standalone` и `navigator.standalone`.
 - **Шаринг**: `shareLink({title,text,url,item,type})` — превью, Telegram, WhatsApp, «Картинкой» (Web Share с файлом, иначе скачивание), ссылка, текст, «Ещё…».
 - Исправлено: при открытии сайта без hash (`/`) главная не рендерилась (`current` теперь `null` на старте).
@@ -358,7 +366,8 @@ Redirect URLs: `https://hookahhub.netlify.app/**`, `http://localhost:8888/**`, `
 - Тёплый угольный фон и акцент цвета тлеющего угля; поверхности матовые, **без стекла и blur** — это требование заказчика.
 - Токены: `--bg, --bg-2, --surface, --surface-2, --surface-3, --line, --line-2, --text, --text-2, --muted, --accent (#ff7a3d), --accent-2 (#ffb547), --accent-soft`;
   цвета состава `--c1..--c6`; радиусы `--r-sm/--r/--r-lg/--r-xl`; `--ease`.
-- Темы: `html[data-theme=dark|light]`. По умолчанию тёмная.
+- Темы: `html[data-theme=dark|light|old-dark|old-light]`, выбор в `hh-theme` (`auto` → dark/light). С 1.1 dark/light — «Neon Lounge» из цветов иконки (бордово-малиновый акцент `#d6336a` по худи акулы, фиолет `#b45cff`, лайм `--lime`; карточки шаринга красятся `--card-*` и `--c1…c6`, у Old — значения по умолчанию в `sharecard.js`), прежний «Ember Lounge» доступен как Old dark / Old light. По умолчанию тёмная. Лоадер в `index.html` красится литералами по `data-theme`; `theme-color` ставит `applyTheme()`.
+- Иконки: `public/favicon.ico`, `public/icons/icon-*`, `maskable-*`, `apple-touch-icon`, `favicon-*` из `D:\Web\icons-pack\hookahub\web`; старые `192/512.png` — в `icons-pack/hookahub/old-in-app/`. Картинки SW отдаёт SWR — замену делать под новым именем.
 - Шрифты: заголовки `Unbounded` (`.display`, `.h2`, названия карточек, цифры рейтинга), текст `Manrope`.
 - Адаптив: до 559px карточки в 2 колонки; от 860px верхняя навигация, нижний таббар скрыт,
   у детальной страницы сайдбар со sticky-оценкой.

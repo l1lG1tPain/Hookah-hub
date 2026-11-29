@@ -26,6 +26,7 @@ export const setHTML = (el, tpl) => { el.innerHTML = render(tpl); return el; };
 const P = {
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+    shelf: '<rect x="3" y="15" width="18" height="6" rx="1.2"/><rect x="4.5" y="9" width="13" height="6" rx="1.2"/><rect x="7" y="3" width="12.5" height="6" rx="1.2"/><path d="M10 18h4M9 12h4M11.25 6h4"/>',
     heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.1 3.6 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.6 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -76,6 +77,8 @@ export const scoreTone = (v) => (v == null ? 'none' : v >= 4.3 ? 'hi' : v >= 3.5
 
 /* ---------------- обложка ---------------- */
 function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+// новые темы: пары «основной, блик» из цветов иконки — бордо, малина, маджента, фиолет, синий, бирюза
+const NEON_HUES = [[342, 278], [325, 255], [300, 342], [275, 215], [255, 320], [215, 275], [355, 310], [185, 265]];
 export function cover(item, cls = '') {
     if (item.cover_url) {
         return html`<div class="cover ${cls}"><img src="${item.cover_url}" alt="" loading="lazy" decoding="async" draggable="false"></div>`;
@@ -83,7 +86,8 @@ export function cover(item, cls = '') {
     const h = hash(item.id + item.name);
     const hue = [18, 28, 340, 300, 265, 160, 40][h % 7];
     const letter = (item.name || '?').trim().charAt(0).toUpperCase();
-    return html`<div class="cover cover--art ${cls}" style="--h:${hue}"><span class="cover__smoke"></span><span class="cover__letter">${letter}</span></div>`;
+    const [n1, n2] = NEON_HUES[h % NEON_HUES.length];
+    return html`<div class="cover cover--art ${cls}" style="--h:${hue};--n1:${n1};--n2:${n2}"><span class="cover__smoke"></span><span class="cover__letter">${letter}</span></div>`;
 }
 
 /* ---------------- тосты ---------------- */
@@ -152,7 +156,7 @@ function avatarColors(name) {
 /** Фото, если есть, иначе цветной кружок с инициалами — цвет зависит от имени */
 export function avatar(user, cls = '') {
     const name = user?.name || '';
-    if (!user?.avatar_url && name === 'Hookah Hub') return html`<span class="avatar ${cls}"><img src="/icons/192.png" alt="" draggable="false"></span>`;
+    if (!user?.avatar_url && name === 'Hookah Hub') return html`<span class="avatar ${cls}"><img src="/icons/icon-192.png" alt="" draggable="false"></span>`;
     if (user?.avatar_url) return html`<span class="avatar ${cls}"><img src="${user.avatar_url}" alt="" draggable="false"></span>`;
     const [c1, c2] = avatarColors(name);
     return html`<span class="avatar ${cls}" style="background:linear-gradient(180deg,${c1},${c2})">${initials(name)}</span>`;

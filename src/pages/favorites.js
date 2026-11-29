@@ -24,7 +24,7 @@ export function FavoritesPage(el) {
         if (!state.ready) { setHTML(list, skeletonCards(3)); return; }
         if (!state.user) {
             seg.hidden = true;
-            setHTML(list, html`<div class="empty empty--wide"><img src="/icons/192.png" alt="">
+            setHTML(list, html`<div class="empty empty--wide"><img src="/icons/icon-192.png" alt="">
               <b>Сохраняйте любимые миксы</b><span>Войдите — и избранное будет с вами на любом устройстве</span>
               <a class="btn btn--accent" href="#/profile">Войти</a></div>`);
             return;
@@ -40,7 +40,7 @@ export function FavoritesPage(el) {
         if (k === shownKey) return;
         shownKey = k;
         if (!cur.length) {
-            setHTML(list, html`<div class="empty empty--wide"><img src="/icons/192.png" alt="">
+            setHTML(list, html`<div class="empty empty--wide"><img src="/icons/icon-192.png" alt="">
               <b>Здесь пока пусто</b><span>Нажмите ♥ на карточке ${tab === 'mix' ? 'микса' : 'табака'}, чтобы сохранить его</span>
               <a class="btn" href="#/">Перейти в каталог</a></div>`);
             return;
