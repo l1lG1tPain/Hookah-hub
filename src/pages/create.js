@@ -1,5 +1,5 @@
 import { html, icon, setHTML, toast, sheet, toNode, debounce, esc } from '../lib/ui.js';
-import { listAllTobaccos, createMix, attachImage } from '../lib/api.js';
+import { listAllTobaccos, getMix, createMix, updateMix, attachImage } from '../lib/api.js';
 import { DEMO } from '../lib/supabase.js';
 import { photoField, bindPhoto } from '../lib/photo.js';
 import { openTobaccoSheet } from '../lib/tobaccoForm.js';
@@ -10,30 +10,61 @@ const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)',
 const MAX = 6;
 let catalog = null;
 
-export function CreatePage(el) {
+export function CreatePage(el, params) {
+    const editId = params?.get('id') || null;
     let mode = '';
     const paint = () => {
         const next = !state.ready ? 'loading' : state.user ? 'form' : 'guest';
         if (next === mode) return;
         mode = next;
         if (next === 'loading') setHTML(el, html`<div class="profile"><div class="panel skel" style="height:300px"></div></div>`);
-        else if (next === 'guest') setHTML(el, html`<div class="empty empty--page"><img src="/icons/192.png" alt="">
-            <b>Войдите, чтобы создать микс</b><span>Ваши миксы будут подписаны вашим именем, а другие смогут их оценить</span>
+        else if (next === 'guest') setHTML(el, html`<div class="empty empty--page"><img src="/icons/icon-192.png" alt="">
+            <b>${editId ? 'Войдите, чтобы изменить микс' : 'Войдите, чтобы создать микс'}</b><span>Ваши миксы будут подписаны вашим именем, а другие смогут их оценить</span>
             <a class="btn btn--accent" href="#/profile">Войти</a></div>`);
+        else if (editId) openEdit();
         else form(el);
+    };
+    // форму правки открываем только автору и только когда загружены микс и каталог
+    const openEdit = async () => {
+        setHTML(el, html`<div class="profile"><div class="panel skel" style="height:300px"></div></div>`);
+        let mix = null, failed = false;
+        try {
+            mix = await getMix(editId);
+            if (mix && !catalog) catalog = await listAllTobaccos();
+        } catch (e) { console.error(e); failed = true; }
+        if (mode !== 'form') return;
+        const mine = mix?.author_id && state.user?.id === mix.author_id;
+        if (failed || !mine) {
+            setHTML(el, html`<div class="empty empty--page"><img src="/icons/icon-192.png" alt="">
+              <b>${failed ? 'Не удалось загрузить' : mix ? 'Это не ваш микс' : 'Не нашли такую позицию'}</b>
+              <a class="btn" href="#/">На главную</a></div>`);
+            return;
+        }
+        form(el, mix);
     };
     paint();
     return subscribe(paint);
 }
 
-function form(el) {
-    const st = { tags: new Set(), rows: [{ t: null, p: 50 }, { t: null, p: 50 }] };
+/* Состав приходит без tobacco_id — ищем табак по «бренд + название» */
+function toRow(i) {
+    const t = catalog.find((x) => x.name === i.tobacco && x.brand_name === (i.brand || ''));
+    // без бренда и вне каталога — «свой табак»; пропавший из каталога придётся выбрать заново
+    return { t: t || (i.brand ? null : { id: null, name: i.tobacco, brand_name: '' }), p: i.percent };
+}
+
+function form(el, mix = null) {
+    const st = {
+        tags: new Set(mix?.tags),
+        rows: mix?.ingredients.length ? mix.ingredients.map(toRow) : [{ t: null, p: 50 }, { t: null, p: 50 }],
+    };
+    const submitText = mix ? 'Сохранить изменения' : 'Опубликовать микс';
 
     setHTML(el, html`<div class="create">
       <section class="page-head">
         <p class="eyebrow">Конструктор</p>
-        <h1 class="display display--sm">Свой <em>микс</em></h1>
-        <p class="lead">Соберите микс из табаков каталога — он появится в общей ленте с вашим именем.</p>
+        <h1 class="display display--sm">${mix ? 'Правка' : 'Свой'} <em>${mix ? 'микса' : 'микс'}</em></h1>
+        <p class="lead">${mix ? 'Оценки, избранное и ссылка на микс сохранятся.' : 'Соберите микс из табаков каталога — он появится в общей ленте с вашим именем.'}</p>
       </section>
 
       <form id="f" class="create__form" novalidate>
@@ -62,14 +93,18 @@ function form(el) {
           <textarea class="input input--area" name="description" maxlength="1000" rows="4" placeholder="Как забивать, чем хорош, с чем пить…"></textarea>
         </label>
 
-        ${DEMO ? '' : photoField('Добавить фото микса')}
+        ${DEMO || mix ? '' : photoField('Добавить фото микса')}
 
-        <button class="btn btn--accent btn--lg" type="submit" id="submit">Опубликовать микс</button>
+        <button class="btn btn--accent btn--lg" type="submit" id="submit">${submitText}</button>
       </form>
     </div>`);
 
     const $ = (s) => el.querySelector(s);
-    const photo = DEMO ? null : bindPhoto(el);
+    const photo = DEMO || mix ? null : bindPhoto(el);
+    if (mix) {
+        $('[name=title]').value = mix.name;
+        $('[name=description]').value = mix.description;
+    }
     const sum = () => st.rows.reduce((a, r) => a + (Number(r.p) || 0), 0);
 
     function paintRows() {
@@ -143,22 +178,25 @@ function form(el) {
         if (new Set(ids).size !== ids.length) { toast('Один табак добавлен дважды'); return; }
 
         const btn = $('#submit');
-        btn.disabled = true; btn.textContent = 'Публикуем…';
+        btn.disabled = true; btn.textContent = mix ? 'Сохраняем…' : 'Публикуем…';
         try {
-            const id = await createMix({
+            const data = {
                 title,
                 description: String(fd.get('description') || '').trim(),
                 tags: [...st.tags],
                 ingredients: st.rows.map((r) => (r.t.id ? { tobacco_id: r.t.id, percent: +r.p } : { custom_title: r.t.name, percent: +r.p })),
-            });
+            };
+            let id = mix?.id;
+            if (mix) await updateMix(id, data);
+            else id = await createMix(data);
             const img = photo?.get();
             if (img) { try { await attachImage('mix', id, img); } catch (er) { toast(er.message || 'Фото не загрузилось', 'err'); } }
-            toast('Микс опубликован 🎉');
+            toast(mix ? 'Изменения сохранены' : 'Микс опубликован 🎉');
             refreshUser();
             location.hash = `#/mix?id=${encodeURIComponent(id)}`;
         } catch (err) {
             toast(err?.message || 'Не удалось сохранить', 'err');
-            btn.disabled = false; btn.textContent = 'Опубликовать микс';
+            btn.disabled = false; btn.textContent = submitText;
         }
     });
 

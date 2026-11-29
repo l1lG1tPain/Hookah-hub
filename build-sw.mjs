@@ -1,5 +1,8 @@
 // Генерирует dist/sw.js: офлайн-оболочка приложения + кэш картинок.
 // Данные каталога идут напрямую в Supabase и здесь не кэшируются (всегда свежие).
+// 1.1: страница (HTML) — network-first: новая версия видна сразу, без ожидания обновления SW.
+// JS/CSS у Vite с хешем в имени — их precache не устаревает. index.html в precache остаётся офлайн-запасом.
+// Push-обработчики — в public/push-sw.js (importScripts), их не трогаем.
 import { generateSW } from 'workbox-build';
 
 await generateSW({
@@ -11,9 +14,21 @@ await generateSW({
     clientsClaim: true,
     skipWaiting: true,
     cleanupOutdatedCaches: true,
-    navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/m\//, /^\/t\//, /^\/privacy\.html/, /^\/terms\.html/, /^\/api\//, /^\/\.netlify\//],
+    // '/' не отдаём из precache (иначе cache-first) — навигации идут в NetworkFirst ниже
+    directoryIndex: '__no-index__',
     runtimeCaching: [
+        {
+            // те же исключения, что были у navigateFallbackDenylist: share-превью, политики, функции
+            urlPattern: ({ request, url }) => request.mode === 'navigate'
+                && !/^\/(m|t|api|\.netlify)\/|^\/(privacy|terms)\.html/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: {
+                cacheName: 'hh-pages',
+                networkTimeoutSeconds: 4,
+                expiration: { maxEntries: 10 },
+                precacheFallback: { fallbackURL: '/index.html' },
+            },
+        },
         {
             urlPattern: ({ url, request }) => request.destination === 'image' && url.pathname.includes('/storage/v1/object/public/'),
             handler: 'CacheFirst',

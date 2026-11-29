@@ -306,25 +306,63 @@ export async function listAllTobaccos() {
     return out.map((x) => ({ id: x.id, name: x.name, brand_name: x.brand_name || '' }));
 }
 
+/** Ингредиенты всех миксов — для подбора по «Моей полке» */
+export async function listMixIngredients() {
+    if (DEMO) return demoAllMixes().flatMap((m) => m.ingredients.map((i) => ({ ...i, mix_id: m.id })));
+    // постранично: PostgREST отдаёт максимум 1000 строк
+    const PAGE = 1000, out = [];
+    for (let from = 0; ; from += PAGE) {
+        const { data, error } = await supabase.from('mix_ingredients_api').select('mix_id,brand,tobacco,custom_title,pos')
+            .order('mix_id').order('pos').range(from, from + PAGE - 1);
+        if (error) throw error;
+        out.push(...data);
+        if (data.length < PAGE) return out;
+    }
+}
+
+/** Опубликованные миксы по списку id; порциями, чтобы не упереться в длину адреса */
+export async function getPublishedMixes(ids) {
+    if (DEMO) return getItemsByIds('mix', ids);
+    const CHUNK = 100, parts = [];
+    for (let i = 0; i < ids.length; i += CHUNK) parts.push(ids.slice(i, i + CHUNK));
+    const res = await Promise.all(parts.map((p) => supabase.from('mixes_with_stats').select('*').in('id', p).eq('is_published', true)));
+    return res.flatMap(({ data, error }) => { if (error) throw error; return data.map(normMix); });
+}
+
+const demoIngredients = (list) => list.map((i, pos) => {
+    const t = demoTobaccos.find((x) => x.id === i.tobacco_id);
+    return { brand: t?.brand_name || null, tobacco: t?.name || i.custom_title, percent: i.percent, pos };
+});
+
 /** ingredients: [{ tobacco_id?, custom_title?, percent }] */
 export async function createMix({ title, description, tags, ingredients }) {
     if (DEMO) {
         const u = demoLS.get('user', {});
-        const all = demoTobaccos;
         const id = 'u' + Date.now().toString(36);
         const mix = {
             id, title, image_url: null, taste_tags: tags, description, is_published: true,
             created_at: new Date().toISOString(), author_id: u.id,
-            ingredients: ingredients.map((i, pos) => {
-                const t = all.find((x) => x.id === i.tobacco_id);
-                return { brand: t?.brand_name || null, tobacco: t?.name || i.custom_title, percent: i.percent, pos };
-            }),
+            ingredients: demoIngredients(ingredients),
             votes: 0, avg_score: null,
         };
         localStorage.setItem('hh-demo-mymixes', JSON.stringify([mix, ...demoUserMixes()]));
         return id;
     }
     return rpc('hh_create_mix', { p_title: title, p_description: description, p_tags: tags, p_ingredients: ingredients });
+}
+
+/** Правка своего микса: id, оценки, избранное и фото остаются */
+export async function updateMix(id, { title, description, tags, ingredients }) {
+    if (DEMO) {
+        const uid = demoLS.get('user', {}).id;
+        const mixes = demoUserMixes();
+        const i = mixes.findIndex((m) => m.id === id && m.author_id === uid);
+        if (i < 0) throw new Error('Это не ваш микс');
+        mixes[i] = { ...mixes[i], title, description, taste_tags: tags, ingredients: demoIngredients(ingredients), updated_at: new Date().toISOString() };
+        localStorage.setItem('hh-demo-mymixes', JSON.stringify(mixes));
+        return;
+    }
+    return rpc('hh_update_mix', { p_id: id, p_title: title, p_description: description, p_tags: tags, p_ingredients: ingredients });
 }
 
 export async function deleteMix(id) {

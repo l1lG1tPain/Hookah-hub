@@ -104,7 +104,7 @@ export function HomePage(el) {
             const items = f.tab === 'mixes' ? await listMixes(opts) : await listTobaccos(opts);
             if (my !== seq) return;
             setHTML(list, items.length ? items.map(card) : html`
-              <div class="empty"><img src="/icons/192.png" alt=""><b>Ничего не нашли</b>
+              <div class="empty"><img src="/icons/icon-192.png" alt=""><b>Ничего не нашли</b>
               <span>Попробуйте убрать фильтры или изменить запрос</span>
               ${(f.tags.size || f.brands.size || f.q) ? html`<button class="btn" id="reset">Сбросить фильтры</button>` : ''}</div>`);
         } catch (e) {

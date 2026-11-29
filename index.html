@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#16110e" />
+    <meta name="theme-color" content="#110a15" />
     <meta name="description" content="Hookah Hub — каталог кальянных миксов и табаков с оценками сообщества." />
     <meta property="og:title" content="Hookah Hub" />
     <meta property="og:description" content="Миксы, табаки и честный рейтинг от любителей кальяна." />
@@ -14,8 +14,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icons/192.png" />
-    <link rel="apple-touch-icon" href="/icons/192.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Hookah Hub</title>
     <script>
         try { var t = localStorage.getItem('hh-theme') || 'dark';
@@ -24,18 +25,24 @@
     </script>
     <style>
         #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;
-            background:radial-gradient(120% 70% at 50% 28%,#2b1810 0%,#16110e 62%);color:#fff6ee;
+            background:radial-gradient(90% 55% at 50% 30%,#3d0f22 0%,transparent 70%),radial-gradient(80% 45% at 85% 95%,rgba(122,190,40,.14) 0%,transparent 70%),#110a15;color:#fbeefa;
             padding:env(safe-area-inset-top) 24px calc(28px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
-        html[data-theme=light] #splash{background:radial-gradient(120% 70% at 50% 28%,#fff3e6 0%,#f6efe8 62%);color:#2a1c12}
+        html[data-theme=light] #splash{background:radial-gradient(90% 55% at 50% 30%,#f9dbe5 0%,#f8f0f6 70%);color:#22101e}
+        /* Old dark / Old light — прежний «Ember Lounge» */
+        html[data-theme=old-dark] #splash{background:radial-gradient(120% 70% at 50% 28%,#2b1810 0%,#16110e 62%);color:#fff6ee}
+        html[data-theme=old-light] #splash{background:radial-gradient(120% 70% at 50% 28%,#fff3e6 0%,#f6efe8 62%);color:#2a1c12}
+        html[data-theme^=old] .sp-shark{filter:drop-shadow(0 18px 34px rgba(255,122,61,.28))}
+        html[data-theme^=old] .sp-title b,html[data-theme^=old] .sp-bar i{background-image:linear-gradient(100deg,#ff7a3d,#ffb547)}
+        html[data-theme^=old] .sp-bar{background:rgba(255,160,90,.18)}
         #splash.out{opacity:0;visibility:hidden}
         .sp-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-        .sp-shark{width:min(56vw,230px);height:auto;filter:drop-shadow(0 18px 34px rgba(255,122,61,.28));-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);animation:sp-float 3.2s ease-in-out infinite}
+        .sp-shark{width:min(56vw,230px);height:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);animation:sp-float 3.2s ease-in-out infinite}
         .sp-title{font:700 30px/1.1 'Unbounded Variable','Unbounded',system-ui,sans-serif;letter-spacing:-.03em;margin-top:6px}
-        .sp-title b{background:linear-gradient(100deg,#ff7a3d,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .sp-title b{background:linear-gradient(100deg,#e0457a,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent}
         .sp-phrase{min-height:22px;font:600 15px/1.4 'Manrope Variable','Manrope',system-ui,sans-serif;opacity:.7;transition:opacity .25s}
         .sp-phrase.fade{opacity:0}
-        .sp-bar{width:140px;height:3px;border-radius:3px;background:rgba(255,160,90,.18);overflow:hidden;margin-top:4px}
-        .sp-bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff7a3d,#ffb547);animation:sp-run 1.3s ease-in-out infinite}
+        .sp-bar{width:140px;height:3px;border-radius:3px;background:rgba(214,51,106,.2);overflow:hidden;margin-top:4px}
+        .sp-bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#d6336a,#b8ec3c);animation:sp-run 1.3s ease-in-out infinite}
         .sp-foot{font:700 11px 'Manrope Variable','Manrope',system-ui,sans-serif;letter-spacing:.42em;opacity:.45;padding-left:.42em}
         @keyframes sp-float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
         @keyframes sp-run{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
