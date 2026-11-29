@@ -38,9 +38,11 @@ export function installMode() {
 
 export async function install() {
     if (deferred) {
-        deferred.prompt();
-        const { outcome } = await deferred.userChoice.catch(() => ({}));
-        if (outcome === 'accepted') deferred = null;
+        // событие одноразовое: после любого ответа забываем его, дальше — ручная инструкция
+        const event = deferred;
+        event.prompt();
+        await event.userChoice.catch(() => {});
+        if (deferred === event) deferred = null;
         emit();
         return;
     }

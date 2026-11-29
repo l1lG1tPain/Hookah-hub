@@ -59,16 +59,25 @@ export function ShelfPage(el) {
     async function paintResult() {
         const my = ++seq;
         const box = $('#result');
-        const mine = onShelfList();
+        const empty = () => setHTML(box, html`<div class="empty empty--wide"><img src="/icons/icon-192.png" alt="">
+          <b>Полка пустая</b><span>Найдите табаки, которые есть дома, — покажем миксы, которые можно забить прямо сейчас</span></div>`);
         pool = [];
-        if (!mine.length) {
-            setHTML(box, html`<div class="empty empty--wide"><img src="/icons/icon-192.png" alt="">
-              <b>Полка пустая</b><span>Найдите табаки, которые есть дома, — покажем миксы, которые можно забить прямо сейчас</span></div>`);
-            return;
-        }
+        if (!shelfIds().size) { empty(); return; }
         if (!box.querySelector('.block')) setHTML(box, skeleton());
         try {
-            ingredients ??= await listMixIngredients();
+            // состав не загрузился вместе с каталогом — догружаем и возвращаем на полку свои табаки
+            if (!ingredients) {
+                const rows = await listMixIngredients();
+                if (!alive) return;
+                if (!ingredients) {
+                    ingredients = rows;
+                    catalog = [...catalog, ...customTobaccos(rows)];
+                    paintFound(); paintMine();
+                }
+                if (my !== seq) return;
+            }
+            const mine = onShelfList();
+            if (!mine.length) { empty(); return; }
             const match = matchShelf(ingredients, mine);
             const partial = [...match.almost, ...match.more];
             const mixes = await getPublishedMixes([...match.ready, ...partial.map((x) => x.id)]);

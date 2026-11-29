@@ -202,7 +202,7 @@ function form(el, mix = null) {
 
     paintRows();
     paintTags();
-    if (!catalog) listAllTobaccos().then((c) => { catalog = c; }).catch(() => { catalog = []; });
+    if (!catalog) listAllTobaccos().then((c) => { catalog = c; }).catch(console.error);
 }
 
 /* Выбор табака: поиск по каталогу + «свой табак» */
@@ -216,9 +216,9 @@ function pickTobacco(onPick) {
     const list = s.body.querySelector('#pl');
 
     const render = async () => {
-        if (!catalog) { try { catalog = await listAllTobaccos(); } catch { catalog = []; } }
+        if (!catalog) { try { catalog = await listAllTobaccos(); } catch (e) { console.error(e); } }
         const q = input.value.trim().toLowerCase();
-        const found = catalog.filter((t) => !q || t.name.toLowerCase().includes(q) || t.brand_name.toLowerCase().includes(q)).slice(0, 80);
+        const found = (catalog || []).filter((t) => !q || t.name.toLowerCase().includes(q) || t.brand_name.toLowerCase().includes(q)).slice(0, 80);
         const groups = new Map();
         found.forEach((t) => { const b = t.brand_name || 'Другое'; if (!groups.has(b)) groups.set(b, []); groups.get(b).push(t); });
         setHTML(list, html`
