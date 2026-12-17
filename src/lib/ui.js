@@ -1,4 +1,6 @@
 // UI-хелперы: безопасные шаблоны, иконки, тосты, шторки, обложки
+import { look, bowl, jar, jarLabel } from './looks.js';
+
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** html`...` — экранирует подстановки; raw(...) и массивы raw вставляются как есть */
@@ -43,9 +45,34 @@ const P = {
     chevron: '<path d="m9 6 6 6-6 6"/>',
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    // навигация: .f — силуэт (лёгкая заливка, у активного сплошная), .d — деталь поверх, .s — штрих
+    'n-home': '<path class="f" d="M4 10.900c0-.8.35-1.500.95-2l5.400-4.500a2.600 2.600 0 0 1 3.300 0l5.400 4.500c.6.5.95 1.200.95 2v6.600a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path class="d" d="M9.400 16.200h5.200"/>',
+    'n-catalog': '<circle class="f" cx="7.500" cy="7.500" r="4"/><rect class="f" x="13.300" y="3.500" width="7.200" height="8" rx="2.300"/><rect class="f" x="3.500" y="13.300" width="8" height="7.200" rx="2.300"/><circle class="f" cx="16.900" cy="16.900" r="3.600"/>',
+    'n-shelf': '<path class="f" d="M4.700 7.400h5.600a1 1 0 0 1 1 1v7.300a2 2 0 0 1-2 2H5.700a2 2 0 0 1-2-2V8.400a1 1 0 0 1 1-1zM14.700 10.600h4.600a1 1 0 0 1 1 1v4.100a2 2 0 0 1-2 2h-2.600a2 2 0 0 1-2-2v-4.100a1 1 0 0 1 1-1z"/><path class="s" d="M5 4.600h5M15 7.800h4M2.500 20.700h19"/><path class="d" d="M6.300 12.300h2.400M16.100 14.200h1.800"/>',
+    'n-user': '<circle class="f" cx="12" cy="7.900" r="4.200"/><path class="f" d="M4.600 18.900c.8-3.200 3.800-5 7.400-5s6.600 1.800 7.400 5c.2.900-.5 1.700-1.400 1.700H6c-.9 0-1.600-.8-1.400-1.700z"/>',
+    'n-top': '<path class="f" d="M7.500 3.600h9V9a4.500 4.500 0 0 1-9 0z"/><path class="s" d="M7.500 5.600H4.300v1a3.200 3.200 0 0 0 3.300 3.200M16.500 5.600h3.200v1a3.200 3.200 0 0 1-3.300 3.200M12 13.500v3.600M8.300 20.600h7.400"/>',
+    'n-book': '<path class="f" d="M5 6a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 19 6v12a2.500 2.500 0 0 1-2.500 2.500h-9A2.500 2.500 0 0 1 5 18z"/><path class="d" d="M9 8.300h6M9 12h4"/>',
+    'n-heart': '<path class="f" d="M12 20.300c-1-.6-8.700-5-8.700-11.100a4.700 4.700 0 0 1 8.700-2.500 4.700 4.700 0 0 1 8.700 2.500c0 6.100-7.700 10.500-8.700 11.100z"/>',
+    'n-fire': '<path class="b" d="M12.700 2.300c.3 3-1 4.900-2.600 6.800-.5-.5-.8-1.200-.9-2C7 9 5 11.600 5 14.700a7 7 0 0 0 14 .1c0-4.600-2.300-9.200-6.300-12.500z"/><path class="h" d="M12.300 11.500c.1 1.700-.7 2.600-1.600 3.600-.6.700-1 1.300-1 2.200a2.400 2.400 0 0 0 4.800 0c0-2.200-.6-4.200-2.200-5.800z"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3m4 0v4h-4m-3 0v-1"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    jars: '<path d="M3 11h18M3 20h18M5 11V5.5A1.5 1.5 0 0 1 6.500 4h2A1.500 1.500 0 0 1 10 5.500V11M13 11V7.500A1.500 1.500 0 0 1 14.500 6h2A1.500 1.500 0 0 1 18 7.500V11M7 20v-5h5v5"/>',
+    cart: '<path d="M3 4h2.500l2.200 11h10.600l2-8H6.500"/><circle cx="9" cy="19.500" r="1.300"/><circle cx="17" cy="19.500" r="1.300"/>',
+    check: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+    minus: '<path d="M5 12h14"/>',
+    swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+    eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
+    flask: '<path d="M9.500 3h5M10.500 3v6L5 18.300A1.800 1.800 0 0 0 6.600 21h10.800a1.800 1.800 0 0 0 1.600-2.700L13.500 9V3M7.700 14.500h8.600"/>',
+    users: '<circle cx="9" cy="8.500" r="3.300"/><path d="M2.800 19.500c.8-3.200 3.200-4.800 6.200-4.800s5.400 1.600 6.200 4.800M15.500 5.400a3.300 3.300 0 0 1 0 6.200M17.500 15c2 .6 3.300 2.100 3.800 4.500"/>',
+    swords: '<path d="M4 4l10.500 10.500M20 4 9.500 14.500M4 4v3.500L12.500 16M20 4v3.500L11.500 16M6 14l4 4M18 14l-4 4M5 19l2.500-2.500M19 19l-2.500-2.500"/>',
+    filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+    book: '<path d="M5 4.500A1.500 1.500 0 0 1 6.500 3H19v15H6.500A1.500 1.500 0 0 0 5 19.500zM5 19.500A1.500 1.500 0 0 0 6.500 21H19"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 15.500h.01M12 12h.01M15.500 8.500h.01M8.500 15.500h.01"/>',
+    play: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    phone: '<rect x="6" y="2.500" width="12" height="19" rx="3"/><path d="M12 7v6M9.500 11l2.500 2.500 2.500-2.500"/>',
     sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
 };
 export const icon = (name, cls = '') =>
@@ -75,19 +102,21 @@ export function plural(n, one, few, many) {
 export const votesText = (n) => `${n} ${plural(n, 'оценка', 'оценки', 'оценок')}`;
 export const scoreTone = (v) => (v == null ? 'none' : v >= 4.3 ? 'hi' : v >= 3.5 ? 'mid' : 'low');
 
-/* ---------------- обложка ---------------- */
-function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-// новые темы: пары «основной, блик» из цветов иконки — бордо, малина, маджента, фиолет, синий, бирюза
-const NEON_HUES = [[342, 278], [325, 255], [300, 342], [275, 215], [255, 320], [215, 275], [355, 310], [185, 265]];
-export function cover(item, cls = '') {
-    if (item.cover_url) {
-        return html`<div class="cover ${cls}"><img src="${item.cover_url}" alt="" loading="lazy" decoding="async" draggable="false"></div>`;
-    }
-    const h = hash(item.id + item.name);
-    const hue = [18, 28, 340, 300, 265, 160, 40][h % 7];
-    const letter = (item.name || '?').trim().charAt(0).toUpperCase();
-    const [n1, n2] = NEON_HUES[h % NEON_HUES.length];
-    return html`<div class="cover cover--art ${cls}" style="--h:${hue};--n1:${n1};--n2:${n2}"><span class="cover__smoke"></span><span class="cover__letter">${letter}</span></div>`;
+/* ---------------- обложка ----------------
+   Фото пользователя всегда главнее. Чаша (микс) или банка (табак) — когда фото нет, пока оно грузится
+   и если ссылка битая (см. installCoverFallback). */
+export function cover(item, cls = '', size = '', label = false) {
+    const art = item.type === 'tobacco' ? jar('', 1, '', label ? jarLabel(item) : '') : bowl(size);
+    return html`<div class="cover cover--look ${item.cover_url ? 'cover--photo' : ''} ${cls}" ${look(item)}>${art}${item.cover_url
+        ? html`<img class="cover__img" src="${item.cover_url}" alt="" loading="lazy" decoding="async" draggable="false">` : ''}</div>`;
+}
+export function installCoverFallback() {
+    document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (!img.classList?.contains('cover__img')) return;
+        img.closest('.cover')?.classList.remove('cover--photo');
+        img.remove();
+    }, true);
 }
 
 /* ---------------- тосты ---------------- */
@@ -111,7 +140,11 @@ export function sheet(content, { onClose } = {}) {
       </div></div>`);
     const body = wrap.querySelector('.sheet__body');
     typeof content === 'string' || content?.nodeType ? body.append(content) : setHTML(body, content);
+    let closed = false;
     const close = () => {
+        if (closed) return;
+        closed = true;
+        window.removeEventListener('hashchange', close); // «назад» при открытой шторке закрывает и её
         wrap.classList.remove('open');
         document.removeEventListener('keydown', onKey);
         setTimeout(() => wrap.remove(), 250);
@@ -120,6 +153,7 @@ export function sheet(content, { onClose } = {}) {
     const onKey = (e) => e.key === 'Escape' && close();
     wrap.addEventListener('click', (e) => e.target.closest('[data-close]') && close());
     document.addEventListener('keydown', onKey);
+    window.addEventListener('hashchange', close);
     document.body.appendChild(wrap);
     requestAnimationFrame(() => wrap.classList.add('open'));
     return { el: wrap, body, close };
@@ -156,8 +190,8 @@ function avatarColors(name) {
 /** Фото, если есть, иначе цветной кружок с инициалами — цвет зависит от имени */
 export function avatar(user, cls = '') {
     const name = user?.name || '';
-    if (!user?.avatar_url && name === 'Hookah Hub') return html`<span class="avatar ${cls}"><img src="/icons/icon-192.png" alt="" draggable="false"></span>`;
-    if (user?.avatar_url) return html`<span class="avatar ${cls}"><img src="${user.avatar_url}" alt="" draggable="false"></span>`;
+    if (!user?.avatar_url && name === 'Hookah Hub') return html`<span class="avatar ${cls}"><img src="/icons/hub.webp" alt="" draggable="false"></span>`;
+    if (user?.avatar_url) return html`<span class="avatar ${cls}"><img src="${user.avatar_url.replace('https://hookahhub.netlify.app/crew/', '/crew/')}" alt="" draggable="false"></span>`;
     const [c1, c2] = avatarColors(name);
     return html`<span class="avatar ${cls}" style="background:linear-gradient(180deg,${c1},${c2})">${initials(name)}</span>`;
 }

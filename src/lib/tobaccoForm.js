@@ -3,6 +3,7 @@ import { html, icon, setHTML, sheet, toast } from './ui.js';
 import { listBrandsFull, createBrand, createTobacco, attachImage } from './api.js';
 import { TASTES } from './tastes.js';
 import { photoField, bindPhoto } from './photo.js';
+import { tasteChip } from '../components.js';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9а-яё]/g, '');
 
@@ -24,14 +25,14 @@ export function openTobaccoSheet({ onCreated, name = '' } = {}) {
         <div class="field"><span class="field__label">Вкус <small class="muted">до 4</small></span><div class="chips chips--wrap" id="ttags"></div></div>
         <label class="field"><span class="field__label">Описание <small class="muted">необязательно</small></span>
           <textarea class="input input--area" name="description" maxlength="400" rows="3" placeholder="Какие ноты, насколько крепкий, с чем миксовать"></textarea></label>
-        ${photoField('Добавить фото банки')}
+        ${photoField('Добавить фото банки (необязательно)')}
         <button class="btn btn--accent btn--lg" type="submit" id="tsubmit">Добавить в каталог</button>
       </form>`);
     const root = s.body, $ = (q) => root.querySelector(q);
     const photo = bindPhoto(root);
     const brandInput = $('[name=brand]');
 
-    const paintTags = () => setHTML($('#ttags'), TASTES.map((t) => html`<button type="button" class="chip ${tags.has(t) ? 'on' : ''}" data-tag="${t}">${t}</button>`));
+    const paintTags = () => setHTML($('#ttags'), TASTES.map((t) => tasteChip(t, tags.has(t))));
     const paintSug = () => {
         const q = norm(brandInput.value);
         const exact = brands.find((b) => norm(b.name) === q);
@@ -62,8 +63,8 @@ export function openTobaccoSheet({ onCreated, name = '' } = {}) {
             const img = photo.get();
             if (img) { try { await attachImage('tobacco', id, img); } catch (err) { toast(err.message, 'err'); } }
             s.close();
-            toast('Табак добавлен в каталог 🎉');
-            onCreated?.({ id, name: tname, brand_name: known?.name || brandName });
+            toast('Табак добавлен в каталог');
+            onCreated?.({ id, name: tname, brand_name: known?.name || brandName, tags: [...tags] });
         } catch (err) {
             toast(err?.message || 'Не удалось добавить', 'err');
             btn.disabled = false; btn.textContent = 'Добавить в каталог';

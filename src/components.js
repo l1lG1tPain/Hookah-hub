@@ -1,13 +1,14 @@
-// Общие компоненты: карточки, бейдж рейтинга, сердечко, распределение оценок
-import { html, icon, cover, fmtScore, scoreTone, SCORES, votesText, toast } from './lib/ui.js';
+// Общие компоненты: карточки, бейдж рейтинга, сердечко, распределение оценок, чипсы вкусов, шапка страницы
+import { html, raw, icon, cover, fmtScore, scoreTone, SCORES, votesText, toast } from './lib/ui.js';
 import { state, isFav, toggleFav } from './lib/store.js';
 import { hasRating, votesLeft } from './lib/rating.js';
+import { look, coal, tasteDot } from './lib/looks.js';
 
 export const href = (item) => `#/${item.type}?id=${encodeURIComponent(item.id)}`;
 
 export function scoreBadge(item, cls = '') {
-    if (!hasRating(item)) return html`<span class="score score--new ${cls}" title="${item.votes ? `Нужно ещё ${votesLeft(item)} оц. для рейтинга` : 'Ещё не оценивали'}">new</span>`;
-    return html`<span class="score score--${scoreTone(item.avg_score)} ${cls}" title="${votesText(item.votes)}">${icon('flame')}<b>${fmtScore(item.avg_score)}</b></span>`;
+    if (!hasRating(item)) return html`<span class="score score--new ${cls}" title="${item.votes ? `Нужно ещё ${votesLeft(item)} оц. для рейтинга` : 'Ещё не оценивали'}">новый</span>`;
+    return html`<span class="score score--${scoreTone(item.avg_score)} ${cls}" title="${votesText(item.votes)}">${coal(item.avg_score)}<b>${fmtScore(item.avg_score)}</b></span>`;
 }
 
 export function favButton(type, id, cls = '') {
@@ -15,42 +16,59 @@ export function favButton(type, id, cls = '') {
     return html`<button class="fav ${on ? 'on' : ''} ${cls}" data-fav="${type}:${id}" aria-pressed="${on}" aria-label="В избранное">${icon('heart')}</button>`;
 }
 
+/** Тег вкуса: с точкой цвета, у «ощущений» (сладкий, кислый) точки нет */
+export const tag = (t, cls = '') => html`<span class="tag ${cls}">${tasteDot(t)}${t}</span>`;
+export const tasteChip = (t, on, extra = '') => html`<button type="button" class="chip ${on ? 'on' : ''}" data-tag="${t}" aria-pressed="${on}" ${raw(extra)}>${tasteDot(t)}${t}</button>`;
+
+/** Шапка внутренней страницы: назад, заголовок, действия справа */
+export function pageBar(title, { sub = '', right = '' } = {}) {
+    return html`<header class="pbar bar">
+      <button type="button" class="rbtn" data-back aria-label="Назад">${icon('back')}</button>
+      <div class="pbar__t"><b>${title}</b>${sub ? html`<small>${sub}</small>` : ''}</div>
+      <div class="pbar__r">${right}</div></header>`;
+}
+export const goBack = (fallback = '#/') => (history.length > 1 ? history.back() : (location.hash = fallback));
+
 export function card(item) {
-    const sub = item.type === 'tobacco' ? item.brand_name : item.description;
-    return html`<a class="card" href="${href(item)}">
+    const sub = item.type === 'tobacco' ? item.brand_name : (item.tags || []).slice(0, 2).join(', ');
+    return html`<a class="card" href="${href(item)}" ${look(item)}>
       ${cover(item)}
-      <div class="card__top">${scoreBadge(item)}${favButton(item.type, item.id)}</div>
+      ${favButton(item.type, item.id, 'card__fav')}
       <div class="card__body">
         <div class="card__title">${item.name}</div>
         ${sub ? html`<div class="card__sub">${sub}</div>` : ''}
-        ${item.tags?.length ? html`<div class="card__tags">${item.tags.slice(0, 3).map((t) => html`<span class="tag">${t}</span>`)}</div>` : ''}
-        <div class="card__meta">${item.votes ? votesText(item.votes) : 'Ещё не оценивали'}</div>
+        <div class="card__foot">${scoreBadge(item)}<span class="card__meta">${item.votes ? votesText(item.votes) : 'Ещё не оценивали'}</span></div>
       </div>
     </a>`;
 }
 
-export function rowItem(item, { rank, right } = {}) {
+export function rowItem(item, { rank, right, sub } = {}) {
     return html`<a class="row" href="${href(item)}">
       ${rank != null ? html`<span class="row__rank">${rank}</span>` : ''}
-      ${cover(item, 'row__cover')}
+      ${cover(item, 'row__cover', 'bowl--sm')}
       <div class="row__main">
         <div class="row__title">${item.name}</div>
-        <div class="row__sub">${item.type === 'tobacco' ? item.brand_name : (item.tags || []).slice(0, 3).join(' · ')}</div>
-        <div class="row__meta">${item.votes ? votesText(item.votes) : 'нет оценок'}</div>
+        <div class="row__sub">${sub ?? (item.type === 'tobacco' ? item.brand_name : (item.tags || []).slice(0, 3).join(', '))}</div>
+        ${rank != null && item.votes ? html`<div class="row__meta">${votesText(item.votes)}</div>` : ''}
       </div>
-      ${right ?? scoreBadge(item, 'score--lg')}
+      ${right ?? scoreBadge(item)}
     </a>`;
 }
 
 export function distribution(dist, votes) {
     const total = votes || Object.values(dist || {}).reduce((a, b) => a + b, 0);
-    return html`<div class="dist">${SCORES.map(({ n, label, emoji }) => {
+    return html`<div class="dist">${SCORES.map(({ n, label }) => {
         const v = dist?.[n] || 0;
         const p = total ? Math.round((v / total) * 100) : 0;
-        return html`<div class="dist__row"><span class="dist__label">${emoji} ${label}</span>
+        return html`<div class="dist__row"><span class="dist__label">${coal(n)} ${label}</span>
           <span class="dist__bar"><i style="width:${p}%"></i></span><span class="dist__val">${p}%</span></div>`;
     })}</div>`;
 }
+
+/** Пять углей от остывшего до раскалённого. attr — имя data-атрибута кнопок */
+export const coalScale = (mine, attr = 'score') => html`<div class="coals ${mine ? 'coals--set' : ''}">${[...SCORES].reverse().map(({ n, label }) =>
+    html`<button type="button" class="coals__b ${mine === n ? 'on' : ''}" ${raw(`data-${attr}="${n}"`)} aria-label="${label}" aria-pressed="${mine === n}">${coal(n)}</button>`)}</div>
+  <div class="coals__l"><span>Не зашло</span><b>${mine ? SCORES.find((s) => s.n === mine).label : ''}</b><span>Отлично</span></div>`;
 
 /* Всплеск сердечек + лёгкая вибрация */
 function burst(btn) {
@@ -60,13 +78,12 @@ function burst(btn) {
     for (let i = 0; i < 7; i++) {
         const h = document.createElement('span');
         const a = (Math.PI * 2 * i) / 7 + Math.random() * 0.6, d = 28 + Math.random() * 26;
-        h.className = 'heartfly'; h.textContent = ['❤️', '🔥', '💖'][i % 3];
+        h.className = 'heartfly'; h.textContent = '♥';
         h.style.cssText = `left:${cx - 8}px;top:${cy - 8}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 18}px`;
         document.body.appendChild(h);
         setTimeout(() => h.remove(), 850);
     }
 }
-
 /* Глобально: клики по сердечкам и синхронизация их состояния */
 export function installFavHandler() {
     document.addEventListener('click', async (e) => {

@@ -39,6 +39,12 @@
   to = "/.netlify/functions/share?type=v&id=:slug"
   status = 200
 
+# Голосование «На компанию»: /p/<код>
+[[redirects]]
+  from = "/p/:slug"
+  to = "/.netlify/functions/share?type=p&id=:slug"
+  status = 200
+
 [[headers]]
   for = "/sw.js"
   [headers.values]

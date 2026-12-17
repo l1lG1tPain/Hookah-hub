@@ -2,6 +2,7 @@
 import { fmtScore } from './ui.js';
 import { hasRating } from './rating.js';
 import { drawQr } from './qr.js';
+import { segments } from './looks.js';
 
 const W = 1080, H = 1440;
 const css = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
@@ -59,7 +60,7 @@ async function paintFooter(ctx, url, accent) {
     const qrSize = 210, qy = H - 70 - qrSize;
     let tx = 80;
     if (url) {
-        drawQr(ctx, 80, qy, qrSize, url, await loadImg('/icons/icon-192.png'));
+        drawQr(ctx, 80, qy, qrSize, url, await loadImg('/icons/hub.webp'));
         tx = 80 + qrSize + 36;
     }
     ctx.textAlign = 'left'; ctx.fillStyle = css('--card-text', '#fff6ee'); ctx.font = '800 48px "Unbounded Variable", sans-serif';
@@ -101,7 +102,7 @@ export async function makeProfileCard(a, url, stats = '') {
     if (stats) { ctx.fillStyle = css('--card-muted', '#b9a595'); ctx.font = '600 38px "Manrope Variable", sans-serif'; ctx.fillText(stats, 80, y + 50); }
 
     const qs = 520, qx = (W - qs) / 2, qy = 760;
-    drawQr(ctx, qx, qy, qs, url, await loadImg('/icons/icon-192.png'));
+    drawQr(ctx, qx, qy, qs, url, await loadImg('/icons/hub.webp'));
     ctx.textAlign = 'center'; ctx.fillStyle = css('--card-text-2', '#d8c7b8'); ctx.font = '600 34px "Manrope Variable", sans-serif';
     ctx.fillText('Отсканируйте — все миксы автора', W / 2, qy + qs + 60);
     ctx.fillStyle = css('--card-text', '#fff6ee'); ctx.font = '800 44px "Unbounded Variable", sans-serif';
@@ -144,7 +145,7 @@ export async function makeTableCard(v, url, { w = W, h = H } = {}) {
     if (v.city) { ctx.fillStyle = accent2; ctx.font = '700 38px "Manrope Variable", sans-serif'; ctx.fillText(v.city.toUpperCase(), W / 2, y + 40); y += 50; }
 
     const qs = 560, qx = (W - qs) / 2, qy = Math.max(y + 60, hh - 70 - 180 - qs - 90);
-    drawQr(ctx, qx, qy, qs, url, await loadImg('/icons/icon-192.png'));
+    drawQr(ctx, qx, qy, qs, url, await loadImg('/icons/hub.webp'));
     ctx.fillStyle = css('--card-text', '#fff6ee'); ctx.font = '800 46px "Unbounded Variable", sans-serif';
     ctx.fillText('Сканируй — меню миксов', W / 2, qy + qs + 78);
     ctx.fillStyle = css('--card-text-2', '#d8c7b8'); ctx.font = '600 38px "Manrope Variable", sans-serif';
@@ -185,7 +186,7 @@ export async function makeShareCard(x, type, url) {
     }
 
     if (x.ingredients?.length) {
-        const cols = [1, 2, 3, 4, 5, 6].map((i) => css('--c' + i, ['#ff7a3d', '#ffb547', '#e4577a', '#8b6cf0', '#3fb58a', '#4aa3df'][i - 1]));
+        const cols = segments(x.ingredients).map(([c]) => c);
         // полоска состава
         let px = 80; const bw = W - 160;
         x.ingredients.forEach((ing, i) => {

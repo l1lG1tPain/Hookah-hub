@@ -2,16 +2,17 @@ import { html, icon, setHTML, skeletonCards, plural } from '../lib/ui.js';
 import { getVenue, myVenues } from '../lib/api.js';
 import { venueShareSheet } from '../lib/venueShare.js';
 import { state } from '../lib/store.js';
-import { card } from '../components.js';
+import { card, pageBar, goBack } from '../components.js';
 import { isSafeHref, shortLink } from '../lib/links.js';
 
 export function VenuePage(el, params) {
     const slug = params.get('s');
-    setHTML(el, html`<div class="author">
+    setHTML(el, html`${pageBar('Заведение')}<div class="author">
         <section class="vhead" id="head"><div class="panel skel" style="height:120px;width:100%"></div></section>
         <div class="grid" id="list">${skeletonCards(3)}</div>
       </div>`);
 
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) goBack(); });
     (async () => {
         try {
             const v = slug ? await getVenue(slug) : null;

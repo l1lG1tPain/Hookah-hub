@@ -57,68 +57,48 @@
     --skel: #e8ddcf;
 }
 
-/* 1.1 «Neon Lounge» — палитра из иконки: бордово-малиновый, фиолет, лайм, синяя акула.
-   Тёмная и светлая по умолчанию; Ember Lounge остался как Old dark / Old light. Без стекла и blur. */
+/* 1.2 — тёмная и светлая по умолчанию: почти чёрная слива, на которой светятся чаши.
+   Лайм — «можно забить» и главное действие, малина — бренд, янтарь — рейтинг и угли.
+   Ember Lounge остался как Old dark / Old light. Без стекла и blur. */
 [data-theme='dark'] {
     color-scheme: dark;
-    --bg: #110a15;
-    --bg-2: #170d1c;
-    --surface: #1f1326;
-    --surface-2: #2a1a32;
-    --surface-3: #35223e;
-    --line: rgba(255, 205, 245, .08);
-    --line-2: rgba(255, 205, 245, .15);
-    --text: #f7ecf6;
-    --text-2: #d9c4d8;
-    --muted: #a08aa3;
-    --accent: #d6336a;
-    --accent-2: #b45cff;
-    --accent-ink: #fff3f6;
-    --accent-soft: rgba(214, 51, 106, .17);
-    --lime: #b8ec3c;
-    --hi: #ffc15e; --mid: #e8bfe0; --low: #a88ba9;
-    --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -12px rgba(0, 0, 0, .65);
-    --skel: #2a1a31;
+    --bg: #0D0911; --bg-2: #120D17;
+    --surface: #1B1422; --surface-2: #241A2D; --surface-3: #33263C;
+    --line: rgba(255, 225, 245, .09); --line-2: rgba(255, 225, 245, .16);
+    --text: #FBF4F9; --text-2: #D6C6D6; --muted: #A998AE;
+    --accent: #FF4F86; --accent-2: #C07CFF; --accent-ink: #1A0408; --accent-soft: rgba(255, 79, 134, .15);
+    --accent-text: #FF7FA6;
+    --lime: #C8F04B; --lime-text: #C8F04B;
+    --hi: #FFB547; --mid: #FFB547; --low: #C9A06A;
+    --shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 40px rgba(0, 0, 0, .35);
+    --skel: #241A2D;
 }
 
 [data-theme='light'] {
     color-scheme: light;
-    --bg: #f8f0f6;
-    --bg-2: #f1e5ef;
-    --surface: #fffafd;
-    --surface-2: #f3e5ef;
-    --surface-3: #e9d6e5;
-    --line: rgba(70, 15, 60, .09);
-    --line-2: rgba(70, 15, 60, .16);
-    --text: #22101e;
-    --text-2: #4c3347;
-    --muted: #866a80;
-    --accent: #a8174a;
-    --accent-2: #7d2fd8;
-    --accent-ink: #fff5fb;
-    --accent-soft: rgba(168, 23, 74, .1);
-    --lime: #5e9a0c;
-    --hi: #c26b00; --mid: #95668a; --low: #9c8497;
-    --shadow: 0 10px 30px -14px rgba(90, 20, 75, .25);
-    --skel: #ecdbe8;
+    --bg: #F6EEF4; --bg-2: #FFFAFD;
+    --surface: #FFFFFF; --surface-2: #F3E6EF; --surface-3: #E5D5E0;
+    --line: rgba(70, 15, 60, .10); --line-2: rgba(70, 15, 60, .18);
+    --text: #22101E; --text-2: #4C3347; --muted: #75596F;
+    --accent: #C71F5A; --accent-2: #7D2FD8; --accent-ink: #FFF5FB; --accent-soft: rgba(199, 31, 90, .1);
+    --accent-text: #B01A4C;
+    --lime: #B9E63A; --lime-text: #476B00;
+    --hi: #8F5300; --mid: #8F5300; --low: #75596F;
+    --shadow: 0 14px 34px rgba(90, 20, 75, .10);
+    --skel: #EADCE7;
 }
 
 /* Новые темы: цвета состава и карточки для шаринга (карточка тёмная в обеих).
    У Old-тем этих переменных нет — работают :root и значения по умолчанию в sharecard.js. */
 [data-theme='dark'], [data-theme='light'] {
     --c1: #e0457a; --c2: #b45cff; --c3: #b8ec3c; --c4: #4a9be8; --c5: #ffc15e; --c6: #3fc4ac;
-    --card-bg-1: #35101f; --card-bg-2: #110a15;
-    --card-glow: 214, 51, 106; --card-glow-2: 180, 92, 255;
-    --card-accent: #ee5586; --card-accent-2: #c07cff; --card-ink: #1c0610;
+    --card-bg-1: #2A1230; --card-bg-2: #0D0911;
+    --card-glow: 255, 79, 134; --card-glow-2: 200, 240, 75;
+    --card-accent: #FF6F9C; --card-accent-2: #c07cff; --card-ink: #1c0610;
     --card-text: #fbeff5; --card-text-2: #dcc6d6; --card-muted: #ab90a6;
     /* звёзды оценок: бейдж тёмный в обеих темах */
-    --score-hi: #ff6f9c; --score-mid: #c99bff; --score-low: #a995ad; --rank-3: #4a9be8; --danger: #ee5586;
+    --danger: #FF7F8E;
 }
-/* на светлой теме крупный бейдж и места в топе лежат на светлом фоне — тона темнее */
-[data-theme='light'] .score--lg, [data-theme='light'] .rows--top {
-    --score-hi: #a8174a; --score-mid: #7d2fd8; --score-low: #866a80; --rank-3: #2468b0;
-}
-
 /* ---------------- база ---------------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -354,33 +334,6 @@ body[data-route='profile'] .appbar__user .btn { visibility: hidden; }
 /* обложки */
 .cover { position: relative; overflow: hidden; background: var(--surface-2); border-radius: var(--r); aspect-ratio: 4 / 3; }
 .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
-.cover--art {
-    background:
-        radial-gradient(70% 90% at 20% 110%, hsl(var(--h) 85% 55% / .9), transparent 60%),
-        radial-gradient(60% 70% at 90% 0%, hsl(calc(var(--h) + 40) 80% 60% / .55), transparent 60%),
-        linear-gradient(160deg, hsl(var(--h) 35% 18%), hsl(calc(var(--h) - 20) 40% 9%));
-}
-/* новые темы: свои пары оттенков (--n1/--n2 из ui.js); Old остаётся на --h */
-[data-theme='dark'] .cover--art, [data-theme='light'] .cover--art {
-    background:
-        radial-gradient(70% 90% at 20% 110%, hsl(var(--n1) 68% 46% / .9), transparent 60%),
-        radial-gradient(60% 70% at 90% 0%, hsl(var(--n2) 72% 58% / .55), transparent 60%),
-        linear-gradient(160deg, hsl(var(--n1) 40% 17%), hsl(var(--n2) 42% 8%));
-}
-.cover__smoke {
-    position: absolute; inset: -20%;
-    background:
-        radial-gradient(30% 22% at 35% 45%, rgba(255, 255, 255, .16), transparent 70%),
-        radial-gradient(25% 18% at 60% 30%, rgba(255, 255, 255, .1), transparent 70%),
-        radial-gradient(35% 20% at 55% 65%, rgba(255, 255, 255, .08), transparent 70%);
-    filter: blur(6px);
-}
-.cover__letter {
-    position: absolute; right: 8%; bottom: -8%;
-    font-family: var(--font-display); font-weight: 800; font-size: clamp(90px, 14vw, 150px); line-height: 1;
-    color: rgba(255, 255, 255, .13); letter-spacing: -.06em;
-}
-
 /* рейтинг-бейдж */
 .score {
     display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 8px; border-radius: 10px;
@@ -422,7 +375,6 @@ body[data-route='profile'] .appbar__user .btn { visibility: hidden; }
 .rows--top .row:nth-child(2) .row__rank { color: var(--score-mid, #d9cfc6); font-size: 26px; }
 .rows--top .row:nth-child(3) .row__rank { color: var(--rank-3, #d08a5a); font-size: 24px; }
 .row__cover { width: 64px; height: 64px; aspect-ratio: 1; border-radius: 12px; }
-.row__cover .cover__letter { font-size: 44px; right: 6%; }
 .row__main { min-width: 0; }
 .row__title { font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row__sub { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -448,7 +400,6 @@ body[data-route='profile'] .appbar__user .btn { visibility: hidden; }
 .detail { margin: 0 calc(-1 * var(--pad)); }
 .detail__hero { position: relative; height: min(52vh, 440px); min-height: 280px; background: var(--surface); }
 .detail__cover { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
-.detail__cover .cover__letter { font-size: clamp(180px, 30vw, 320px); }
 .detail__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 6, 4, .35) 0%, transparent 30%, transparent 45%, var(--bg) 100%); }
 .detail__bar { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 8px; padding: calc(12px + env(safe-area-inset-top)) var(--pad); }
 .detail__wrap { position: relative; max-width: var(--maxw); margin: -110px auto 0; padding: 0 var(--pad); }
@@ -748,7 +699,6 @@ body:has(.sheet.open) .toasts { top: calc(16px + env(safe-area-inset-top)); bott
 .install--compact { flex-wrap: nowrap !important; }
 .install--compact .install__text span { display: none; }
 .install--compact .install__text b { font-size: 14px; }
-.share__cover .cover__letter { font-size: 26px; }
 
 /* ===== Фото, форма табака ===== */
 .photo { position: relative; }
@@ -935,21 +885,9 @@ textarea.input { resize: vertical; min-height: 76px; font: inherit; }
 .vhead .vlinks { margin: 0; }
 
 /* =========================================================================
-   1.1 — «Neon Lounge» (палитра из иконки), шит установки, Akulka Projects,
+   1.1 — шит установки, Akulka Projects,
    «О приложении», фильтр «Новые / Рейтинг» в Топе. Без стекла и blur.
    ========================================================================= */
-[data-theme='dark'] body {
-    background:
-        radial-gradient(110% 50% at 0% 0%, rgba(180, 92, 255, .14), transparent 60%),
-        radial-gradient(90% 45% at 100% 100%, rgba(184, 236, 60, .06), transparent 60%),
-        var(--bg);
-}
-[data-theme='light'] body {
-    background:
-        radial-gradient(110% 50% at 0% 0%, rgba(125, 47, 216, .08), transparent 60%),
-        radial-gradient(90% 45% at 100% 100%, rgba(94, 154, 12, .07), transparent 60%),
-        var(--bg);
-}
 /* тёмный текст на акценте был литералом — в новых темах берём токен */
 [data-theme='dark'] .score--new:not(.score--lg), [data-theme='light'] .score--new:not(.score--lg),
 [data-theme='dark'] .pick__label, [data-theme='light'] .pick__label,
@@ -990,22 +928,27 @@ textarea.input { resize: vertical; min-height: 76px; font: inherit; }
 .inst__actions .btn--accent { flex: 1.5; }
 @media (prefers-reduced-motion: reduce) { .inst__ring { animation: none; } }
 
-/* Akulka Projects */
-.akulka { display: flex; flex-direction: column; gap: 10px; }
-.ak-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-.ak-fin { width: 44px; height: 44px; border-radius: 12px; flex: none; }
-.ak-head b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 16px; letter-spacing: -.02em; }
-.ak-head span { font-size: 12.5px; color: var(--muted); }
-.ak-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.ak-badges span { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
-.ak-list { display: grid; grid-auto-flow: column; grid-auto-columns: 148px; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.ak-list::-webkit-scrollbar { display: none; }
-.ak-item { scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); transition: border-color .2s; }
-.ak-item:hover { border-color: var(--line-2); }
-.ak-item img { width: 52px; height: 52px; border-radius: 14px; margin-bottom: 6px; pointer-events: none; }
-.ak-item b { font-weight: 800; font-size: 14px; }
-.ak-item span { font-size: 12px; line-height: 1.35; color: var(--muted); flex: 1; }
-.ak-item i { font-style: normal; margin-top: 8px; font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+/* Akulka Projects — плитки как на сайте студии: тёмные в любой теме, цвет продукта сверху вниз */
+.akulka { display: flex; flex-direction: column; gap: 10px; padding: 8px; border-radius: 30px; background: #060607; color: #f5f5f7; border: 1px solid rgba(255, 255, 255, .08); }
+.ak-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 4px; }
+.ak-fin { width: 44px; height: 44px; flex: none; }
+.ak-head div { flex: 1; min-width: 0; }
+.ak-head b { display: block; font-weight: 600; font-size: 19px; letter-spacing: -.03em; }
+.ak-head span { display: block; font-size: 12.5px; line-height: 1.35; color: rgba(245, 245, 247, .6); }
+.ak-head i { font-style: normal; font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 999px; background: #c6f74e; color: #0b0d05; }
+.ak-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ak-item { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-height: 176px; padding: 96px 14px 14px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .08);
+  background:
+    radial-gradient(80% 45% at 85% 0%, rgba(255, 255, 255, .2), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, #0b0b0e) 0%, color-mix(in srgb, var(--c) 28%, #0d0d10) 58%, #111114 100%);
+  transition: transform .2s; }
+.ak-item:active { transform: scale(.97); }
+.ak-item:first-child { grid-column: 1 / -1; }
+.ak-item img { position: absolute; right: -12px; top: -8px; width: 96px; height: 96px; border-radius: 26px; transform: rotate(8deg); box-shadow: 0 18px 24px -12px rgba(0, 0, 0, .7); pointer-events: none; }
+.ak-item:first-child img { width: 128px; height: 128px; border-radius: 34px; top: 16px; }
+.ak-item em { position: absolute; left: 10px; top: 10px; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(12, 12, 16, .55); border: 1px solid rgba(255, 255, 255, .16); }
+.ak-item b { font-weight: 600; font-size: 17px; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.ak-item span { font-size: 12px; line-height: 1.35; color: rgba(245, 245, 247, .72); }
 
 /* О приложении */
 .about { display: flex; flex-direction: column; gap: 10px; }
@@ -1019,7 +962,7 @@ textarea.input { resize: vertical; min-height: 76px; font: inherit; }
 .about__list li > span:first-child { flex: none; width: 22px; text-align: center; }
 .about__list b { color: var(--text); }
 .profile--guest .akulka, .profile--guest .about { margin-top: 20px; }
-[data-theme='light'] { --danger: #a8174a; }
+[data-theme='light'] { --danger: #A8174A; }
 
 /* ---------------- моя полка ---------------- */
 .shelf { display: flex; flex-direction: column; margin-bottom: 24px; }

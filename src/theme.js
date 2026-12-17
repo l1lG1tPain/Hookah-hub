@@ -1,7 +1,7 @@
 const KEY = 'hh-theme'; // 'auto' | 'dark' | 'light' | 'old-dark' | 'old-light'
 
 // цвет системной панели под фон темы (1.1: dark/light — «Neon Lounge», old-* — прежний «Ember Lounge»)
-const BAR = { dark: '#110a15', light: '#f8f0f6', 'old-dark': '#16110e', 'old-light': '#f5efe7' };
+const BAR = { dark: '#0D0911', light: '#F6EEF4', 'old-dark': '#16110e', 'old-light': '#f5efe7' };
 
 export function getTheme() {
     try { return localStorage.getItem(KEY) || 'dark'; } catch { return 'dark'; }

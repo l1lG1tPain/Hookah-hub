@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#110a15" />
+    <meta name="theme-color" content="#0D0911" />
     <meta name="description" content="Hookah Hub — каталог кальянных миксов и табаков с оценками сообщества." />
     <meta property="og:title" content="Hookah Hub" />
     <meta property="og:description" content="Миксы, табаки и честный рейтинг от любителей кальяна." />
-    <meta property="og:image" content="https://hookahhub.netlify.app/og.png" />
+    <meta property="og:image" content="https://hookahhub.netlify.app/og-hub.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://hookahhub.netlify.app/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/hub-32.png" />
+    <link rel="apple-touch-icon" href="/icons/hub-apple.png" />
     <title>Hookah Hub</title>
     <script>
         try { var t = localStorage.getItem('hh-theme') || 'dark';
@@ -25,40 +27,57 @@
     </script>
     <style>
         #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;
-            background:radial-gradient(90% 55% at 50% 30%,#3d0f22 0%,transparent 70%),radial-gradient(80% 45% at 85% 95%,rgba(122,190,40,.14) 0%,transparent 70%),#110a15;color:#fbeefa;
+background:radial-gradient(75% 42% at 50% 36%,rgba(var(--c,255,79,134),.42) 0%,transparent 100%),radial-gradient(60% 30% at 50% 100%,rgba(255,79,134,.2) 0%,transparent 100%),#0D0911;color:#FBF4F9;
             padding:env(safe-area-inset-top) 24px calc(28px + env(safe-area-inset-bottom));transition:opacity .45s ease,visibility .45s}
-        html[data-theme=light] #splash{background:radial-gradient(90% 55% at 50% 30%,#f9dbe5 0%,#f8f0f6 70%);color:#22101e}
+        html[data-theme=light] #splash{background:radial-gradient(75% 42% at 50% 36%,rgba(var(--c,255,79,134),.5) 0%,transparent 100%),#F6EEF4;color:#22101e}
         /* Old dark / Old light — прежний «Ember Lounge» */
-        html[data-theme=old-dark] #splash{background:radial-gradient(120% 70% at 50% 28%,#2b1810 0%,#16110e 62%);color:#fff6ee}
-        html[data-theme=old-light] #splash{background:radial-gradient(120% 70% at 50% 28%,#fff3e6 0%,#f6efe8 62%);color:#2a1c12}
-        html[data-theme^=old] .sp-shark{filter:drop-shadow(0 18px 34px rgba(255,122,61,.28))}
-        html[data-theme^=old] .sp-title b,html[data-theme^=old] .sp-bar i{background-image:linear-gradient(100deg,#ff7a3d,#ffb547)}
-        html[data-theme^=old] .sp-bar{background:rgba(255,160,90,.18)}
+        html[data-theme=old-dark] #splash{background:radial-gradient(90% 50% at 50% 36%,#4a2413 0%,#16110e 78%);color:#fff6ee}
+        html[data-theme=old-light] #splash{background:radial-gradient(90% 50% at 50% 36%,#ffd9b8 0%,#f6efe8 78%);color:#2a1c12}
+        html[data-theme^=old] .sp-title b{color:#ff7a3d}
         #splash.out{opacity:0;visibility:hidden}
         .sp-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-        .sp-shark{width:min(56vw,230px);height:auto;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent);animation:sp-float 3.2s ease-in-out infinite}
+        .sp-stage{position:relative;width:min(78vw,330px);aspect-ratio:600/540}
+        .sp-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;opacity:0;transform:translateY(26px) scale(.96);transition:opacity .45s ease,transform .7s cubic-bezier(.2,.9,.3,1.15)}
+        .sp-hero.in{opacity:1;transform:none;animation:sp-breathe 3.4s .7s ease-in-out infinite}
+        /* вариант с большой картинкой (только тёмные темы): края растворяются в фоне */
+        .sp-art .sp-stage{width:min(100vw,480px);aspect-ratio:1;margin:0 -24px -10px}.sp-art .sp-smoke{display:none}.sp-art .sp-hero{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+        .sp-smoke{position:absolute;left:-18%;bottom:34%;width:100%;aspect-ratio:1;background:url(/looks/smoke.webp) center/contain no-repeat;opacity:0;animation:sp-smoke 4.4s linear infinite}
+        .sp-smoke2{left:2%;animation-delay:-2.2s;scale:-1 1}
         .sp-title{font:700 30px/1.1 'Unbounded Variable','Unbounded',system-ui,sans-serif;letter-spacing:-.03em;margin-top:6px}
-        .sp-title b{background:linear-gradient(100deg,#e0457a,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .sp-title b{color:#FF4F86}
         .sp-phrase{min-height:22px;font:600 15px/1.4 'Manrope Variable','Manrope',system-ui,sans-serif;opacity:.7;transition:opacity .25s}
         .sp-phrase.fade{opacity:0}
-        .sp-bar{width:140px;height:3px;border-radius:3px;background:rgba(214,51,106,.2);overflow:hidden;margin-top:4px}
-        .sp-bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#d6336a,#b8ec3c);animation:sp-run 1.3s ease-in-out infinite}
+        .sp-coals{display:flex;gap:6px;margin-top:6px}
+        .sp-coals i{position:relative;width:34px;height:34px;background:url(/looks/coal1.webp) center/contain no-repeat}
+        .sp-coals i::after{content:'';position:absolute;inset:0;background:url(/looks/coal5.webp) center/contain no-repeat;opacity:0;animation:sp-coal 2.2s ease-in-out infinite}
+        .sp-coals i:nth-child(2)::after{animation-delay:.16s}.sp-coals i:nth-child(3)::after{animation-delay:.32s}.sp-coals i:nth-child(4)::after{animation-delay:.48s}.sp-coals i:nth-child(5)::after{animation-delay:.64s}
         .sp-foot{font:700 11px 'Manrope Variable','Manrope',system-ui,sans-serif;letter-spacing:.42em;opacity:.45;padding-left:.42em}
-        @keyframes sp-float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
-        @keyframes sp-run{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
-        @media (prefers-reduced-motion:reduce){.sp-shark,.sp-bar i{animation:none}}
+        @keyframes sp-breathe{50%{transform:translateY(-5px) scale(1.012)}}
+        @keyframes sp-smoke{0%{opacity:0;transform:translateY(60px) scale(.55)}30%{opacity:.75}100%{opacity:0;transform:translateY(-90px) scale(1.25)}}
+        @keyframes sp-coal{0%,12%{opacity:0}40%,72%{opacity:1}100%{opacity:0}}
+        @media (prefers-reduced-motion:reduce){.sp-hero,.sp-hero.in,.sp-smoke,.sp-coals i::after{animation:none;transition:none}.sp-coals i::after{opacity:1}}
     </style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Загрузка">
     <div class="sp-main">
-        <img class="sp-shark" src="/icons/shark.webp" alt="" width="230" height="230" draggable="false">
+        <div class="sp-stage"><i class="sp-smoke"></i><i class="sp-smoke sp-smoke2"></i></div>
         <div class="sp-title">Hookah <b>Hub</b></div>
         <div class="sp-phrase" id="spPhrase">Раскуриваем угли…</div>
-        <div class="sp-bar"><i></i></div>
+        <div class="sp-coals"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="sp-foot">AKULKA PROJECTS</div>
 </div>
+<script>
+    // каждый раз встречает новый персонаж
+    (function () {
+        var all = [['akulka', '165,107,224'], ['zumer', '200,240,75'], ['kozlina', '255,181,71'], ['vydra', '69,224,176'], ['dev', '127,223,255']], dark = /dark/.test(document.documentElement.dataset.theme), n = Math.floor(Math.random() * (dark ? 6 : 5)), art = n === 5, s = document.getElementById('splash'), i = new Image(), c = all[n] || ['', '160,60,220'];
+        s.style.setProperty('--c', c[1]);
+        i.className = 'sp-hero'; i.alt = ''; i.draggable = false; i.onload = function () { i.classList.add('in'); }; i.src = art ? '/looks/party.webp' : '/crew/' + c[0] + '.webp';
+        if (art) s.classList.add('sp-art');
+        s.querySelector('.sp-stage').appendChild(i);
+    })();
+</script>
 <div id="app"></div>
 <script type="module" src="/src/main.js"></script>
 </body>

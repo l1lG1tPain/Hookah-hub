@@ -2,15 +2,16 @@ import { html, icon, setHTML, skeletonCards, avatar, plural } from '../lib/ui.js
 import { getAuthor, getAuthorByHandle, listMixes } from '../lib/api.js';
 import { profileShareSheet } from '../lib/profileShare.js';
 import { state } from '../lib/store.js';
-import { card } from '../components.js';
+import { card, pageBar, goBack } from '../components.js';
 
 export function AuthorPage(el, params) {
     const handle = params.get('h'), idParam = params.get('id');
-    setHTML(el, html`<div class="author">
+    setHTML(el, html`${pageBar('Автор')}<div class="author">
         <section class="author__head" id="head"><div class="panel skel" style="height:120px;width:100%"></div></section>
         <div class="grid" id="list">${skeletonCards(3)}</div>
       </div>`);
 
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) goBack(); });
     (async () => {
         try {
             const a = handle ? await getAuthorByHandle(handle) : await getAuthor(idParam);
@@ -27,7 +28,6 @@ export function AuthorPage(el, params) {
             setHTML(el.querySelector('#head'), html`
               ${avatar(a, 'avatar--xl')}
               <div class="author__info">
-                <p class="eyebrow">${isMe ? 'Это вы' : 'Автор'}</p>
                 <h1 class="display display--sm">${a.name}</h1>
                 ${a.handle ? html`<p class="author__handle">@${a.handle}</p>` : ''}
                 ${a.bio ? html`<p class="author__bio">${a.bio}</p>` : ''}

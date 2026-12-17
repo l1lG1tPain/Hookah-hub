@@ -1,5 +1,5 @@
 import qrcode from 'qrcode-generator';
-import { html, raw, icon, brandIcon, setHTML, toast, sheet, toNode, avatar } from '../lib/ui.js';
+import { html, raw, icon, brandIcon, setHTML, toast, sheet, toNode, avatar, plural } from '../lib/ui.js';
 import { listMixes, clearProfile } from '../lib/api.js';
 import { loadRatingRows } from './ratings.js';
 import {
@@ -16,6 +16,10 @@ import { getTheme, setTheme } from '../theme.js';
 import { installCard, installMode, bindInstall } from '../lib/pwa.js';
 import { pushMode, pushState, enablePush, disablePush, setPrefs } from '../lib/push.js';
 import { akulkaBlock, aboutBlock } from '../lib/akulka.js';
+import { bowl, segments } from '../lib/looks.js';
+import { TASTE_COLOR } from '../lib/tastes.js';
+import { syncInfo } from '../lib/sync.js';
+import { journal } from '../lib/journal.js';
 
 const PROVIDERS = { telegram: 'Telegram', google: 'Google', email: 'почту' };
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -42,12 +46,13 @@ export function ProfilePage(el) {
 /* ============================== ГОСТЬ ============================== */
 function guest(el) {
     setHTML(el, html`<div class="profile profile--guest">
+      <header class="pbar bar"><b class="auth__logo">Hookah Hub</b><a class="auth__skip" href="#/">Посмотреть без входа ${icon('chevron')}</a></header>
       <section class="auth">
-        <img class="auth__mascot" src="/icons/icon-512.png" alt="">
-        <h1 class="display display--sm">Ваш профиль<br><em>в Hookah Hub</em></h1>
+        <div class="auth__art"><img class="smoke" src="/looks/smoke.webp" alt="" draggable="false"><img src="/looks/hero.webp" alt="" draggable="false"></div>
+        <h1>Ваши миксы<br>всегда с вами</h1>
         <ul class="perks">
-          <li>${icon('heart')} Избранное на всех устройствах</li>
-          <li>${icon('flame')} Оценки миксов и табаков</li>
+          <li>${icon('heart')} Избранное и оценки на всех устройствах</li>
+          <li>${icon('plus')} Свои миксы и страница автора</li>
           <li>${icon('trophy')} Ваш голос в общем топе</li>
         </ul>
         <div class="auth__btns">
@@ -67,8 +72,9 @@ function guest(el) {
             <button class="btn btn--link" type="button" id="changeEmail">Другая почта</button>
           </div>
         </form>
+        <a class="btn btn--link auth__guest" href="#/">Посмотреть без входа</a>
         ${installCard()}
-        <p class="auth__note">Регистрация не нужна — аккаунт создастся при первом входе. Мы не публикуем ваши контакты.</p>
+        <p class="auth__note">Регистрация не нужна, аккаунт создастся при первом входе. Контакты не публикуем. Приложение только для тех, кому есть 18. Курение вредит здоровью.</p>
       </section>
       ${akulkaBlock()}
       ${aboutBlock()}
@@ -174,6 +180,11 @@ function user(el) {
         </div>
       </section>
 
+      <section class="feats">
+        <a class="feat feat--pass" href="#/passport"><b>Паспорт<br>вкуса</b>${bowl('', [[TASTE_COLOR['ягодный'], 38], [TASTE_COLOR['цитрус'], 22], [TASTE_COLOR['свежий'], 18], [TASTE_COLOR['десертный'], 14], [TASTE_COLOR['пряный'], 8]])}</a>
+        <a class="feat feat--jour" href="#/journal"><b>Дневник<br>сессий</b><span>${journal().slice(0, 3).map((x) => bowl('bowl--sm', segments(x.ing)))}</span><small>${journal().length ? `${journal().length} ${plural(journal().length, 'запись', 'записи', 'записей')}` : 'Пока пусто'}</small></a>
+      </section>
+
       <section class="tiles">
         ${u.handle ? html`<a class="tile" href="#/author?h=${u.handle}&pub=1"><b>Моя страница</b><span>@${u.handle}</span></a>` : ''}
         <div class="tiles__venues" id="venuesBox"></div>
@@ -195,7 +206,7 @@ function user(el) {
 
       <section class="block">
         <h2 class="h2">Мои миксы</h2>
-        <div class="grid grid--compact" id="myMixes"></div>
+        <div class="grid" id="myMixes"></div>
       </section>
 
       <section class="block">
@@ -203,6 +214,7 @@ function user(el) {
         <div class="rows" id="myRatings">${hadList ? raw(hadList) : html`<div class="row row--skel"><div class="skel"></div></div>`}</div>
       </section>
 
+      <p class="note syncnote" id="syncNote"></p>
       <section class="panel settings" id="pushBox" hidden></section>
 
       <section class="panel settings">
@@ -221,7 +233,7 @@ function user(el) {
       ${akulkaBlock()}
       ${aboutBlock()}
       <button class="btn btn--danger btn--block" id="logout">${icon('logout')} Выйти из аккаунта</button>
-      <p class="foot muted small">Hookah Hub · сделано с 🦈 для любителей кальяна<br><a href="/privacy.html" target="_blank">Конфиденциальность</a> · <a href="/terms.html" target="_blank">Условия</a></p>
+      <p class="foot muted small">Hookah Hub, только для совершеннолетних. Курение вредит здоровью<br><a href="/privacy.html" target="_blank">Конфиденциальность</a> · <a href="/terms.html" target="_blank">Условия</a></p>
     </div>`);
 
     const $ = (s) => el.querySelector(s);
@@ -230,6 +242,8 @@ function user(el) {
     $('#pageQr')?.addEventListener('click', () => profileShareSheet(u));
     $('#avatarBtn')?.addEventListener('click', () => editAvatar(u));
     $('#copyHandle')?.addEventListener('click', () => copyText('@' + u.handle));
+    const note = () => { const n = $('#syncNote'); if (!n?.isConnected) { window.removeEventListener('hh-sync-status', note); return; } n.textContent = { ok: 'Полка, покупки и дневник сохранены в аккаунте.', wait: 'Сохраняем полку и дневник…', err: 'Полку и дневник сохраним, когда появится связь.' }[syncInfo.status] || ''; };
+    note(); window.addEventListener('hh-sync-status', note);
     $('#logout').onclick = async () => { await signOut(); toast('Вы вышли из аккаунта'); };
     const pickTheme = (e) => {
         const b = e.target.closest('[data-theme]'); if (!b) return;
@@ -372,7 +386,7 @@ async function pushBlock(box) {
         const btn = box.querySelector('#pushToggle');
         btn.onclick = async () => {
             btn.disabled = true;
-            try { if (st.on) await disablePush(); else { await enablePush(); toast('Уведомления включены 🔔'); } }
+            try { if (st.on) await disablePush(); else { await enablePush(); toast('Уведомления включены'); } }
             catch (e) { toast(e.message || 'Не удалось включить', 'err'); }
             render();
         };

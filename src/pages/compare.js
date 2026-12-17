@@ -1,9 +1,9 @@
 import { html, icon, setHTML, sheet, debounce, fmtScore, votesText, cover } from '../lib/ui.js';
 import { getMix, listMixes } from '../lib/api.js';
 import { hasRating } from '../lib/rating.js';
-import { href } from '../components.js';
+import { href, pageBar, goBack, tag } from '../components.js';
+import { look, coal, stack, segments, character, CHARACTER } from '../lib/looks.js';
 
-const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 
 /** Шторка выбора микса для сравнения */
 export function pickMix(onPick, excludeId) {
@@ -17,7 +17,7 @@ export function pickMix(onPick, excludeId) {
         try {
             const items = (await listMixes({ q: input.value.trim(), sort: input.value.trim() ? 'popular' : 'top', limit: 30 })).filter((m) => m.id !== excludeId);
             if (my !== seq) return;
-            setHTML(list, items.length ? items.map((m) => html`<button type="button" class="picker__item" data-id="${m.id}">${m.name}${hasRating(m) ? html` <small>★ ${fmtScore(m.avg_score)}</small>` : ''}</button>`)
+            setHTML(list, items.length ? items.map((m) => html`<button type="button" class="picker__item" data-id="${m.id}">${m.name}${hasRating(m) ? html` <small>${fmtScore(m.avg_score)}</small>` : ''}</button>`)
                 : html`<div class="muted small">Ничего не нашли</div>`);
         } catch { setHTML(list, html`<div class="muted small">Не удалось загрузить</div>`); }
     };
@@ -29,7 +29,8 @@ export function pickMix(onPick, excludeId) {
 
 export function ComparePage(el, params) {
     const a = params.get('a'), b = params.get('b');
-    setHTML(el, html`<section class="page-head"><p class="eyebrow">Сравнение</p><h1 class="display display--sm">Два микса <em>рядом</em></h1></section><div id="cmp"><div class="panel skel" style="height:260px"></div></div>`);
+    setHTML(el, html`${pageBar('Сравнение')}<div id="cmp"><div class="panel skel" style="height:260px"></div></div>`);
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-back]')) goBack(); });
     const box = el.querySelector('#cmp');
     const go = (x, y) => { location.hash = `#/compare?a=${encodeURIComponent(x)}${y ? `&b=${encodeURIComponent(y)}` : ''}`; };
 
@@ -41,21 +42,23 @@ export function ComparePage(el, params) {
         const shared = new Set(mb ? (ma.ingredients || []).map((i) => i.tobacco).filter((t) => (mb.ingredients || []).some((j) => j.tobacco === t)) : []);
         const tagsB = new Set(mb?.tags || []);
         const col = (m, other) => !m ? html`<div class="cmp__col cmp__col--empty"><button class="btn btn--accent" id="pick2">${icon('plus')} Выбрать второй микс</button></div>` : html`
-          <div class="cmp__col">
+          <div class="cmp__col" ${look(m)}>
             <a class="cmp__cover" href="${href(m)}" tabindex="-1" aria-hidden="true">${cover(m)}</a>
             <a class="cmp__title" href="${href(m)}">${m.name}</a>
             ${m.description ? html`<p class="cmp__desc">${m.description}</p>` : ''}
-            <div class="cmp__score">${hasRating(m) ? html`${icon('flame')}<b>${fmtScore(m.avg_score)}</b><small>${votesText(m.votes)}</small>` : html`<small>Мало оценок</small>`}</div>
-            <div class="card__tags">${(m.tags || []).map((t) => html`<span class="tag ${other && (other.tags || []).includes(t) ? 'tag--common' : ''}">${t}</span>`)}</div>
-            <div class="stack">${(m.ingredients || []).map((x, i) => html`<i style="flex:${x.percent};background:${COLORS[i % 6]}"></i>`)}</div>
+            <div class="cmp__score">${hasRating(m) ? html`${coal(m.avg_score)}<b>${fmtScore(m.avg_score)}</b><small>${votesText(m.votes)}</small>` : html`<small>Мало оценок</small>`}</div>
+            <div class="card__tags">${(m.tags || []).map((t) => tag(t, other && (other.tags || []).includes(t) ? 'tag--common' : ''))}</div>
+            ${stack(segments(m.ingredients))}
             <ul class="ing ing--sm">${(m.ingredients || []).map((x, i) => html`<li class="${shared.has(x.tobacco) ? 'ing--shared' : ''}">
-              <span class="ing__dot" style="background:${COLORS[i % 6]}"></span>
+              <span class="ing__dot" style="background:${segments(m.ingredients)[i][0]}"></span>
               <span class="ing__name"><b>${x.tobacco}</b>${x.brand ? html`<small>${x.brand}</small>` : ''}</span><span class="ing__pct">${x.percent}%</span></li>`)}</ul>
           </div>`;
+        const ca = character(ma.ingredients), cb = mb && character(mb.ingredients);
         setHTML(box, html`<div class="cmp">${col(ma, mb)}${col(mb, ma)}</div>
+          ${ca && cb ? html`<section class="panel versus">${CHARACTER.map(([n, c], i) => html`<div><b>${ca[i]}</b><i class="l"><u style="width:${ca[i]}%;${ca[i] >= cb[i] ? `background:${c}` : ''}"></u></i><span>${n}</span><i><u style="width:${cb[i]}%;${cb[i] >= ca[i] ? `background:${c}` : ''}"></u></i><b>${cb[i]}</b></div>`)}</section>` : ''}
           ${mb ? html`<p class="hint">${shared.size ? `Общие табаки подсвечены: ${[...shared].join(', ')}.` : 'Общих табаков нет.'}
             ${[...tagsB].some((t) => (ma.tags || []).includes(t)) ? 'Общие вкусы выделены.' : ''}</p>
-            <div class="create__row-actions"><button class="btn btn--sm" id="swap">⇄ Поменять местами</button><button class="btn btn--sm btn--ghost" id="pick2">Другой микс</button></div>` : ''}`);
+            <div class="create__row-actions"><button class="btn btn--sm" id="swap">Поменять местами</button><button class="btn btn--sm btn--ghost" id="pick2">Другой микс</button></div>` : ''}`);
         box.querySelector('#pick2')?.addEventListener('click', () => pickMix((id) => go(a, id), a));
         box.querySelector('#swap')?.addEventListener('click', () => go(b, a));
     })();

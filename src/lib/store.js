@@ -134,7 +134,10 @@ export async function telegramPoll(st) {
     return r.ok ? 'wait' : 'error';
 }
 
+const exits = [];
+export const beforeSignOut = (fn) => exits.push(fn);
 export async function signOut() {
+    await Promise.all(exits.map((fn) => Promise.resolve(fn()).catch(() => {})));
     if (DEMO) { api.demoAuth.signOut(); return clearPersonal(); }
     await supabase.auth.signOut();
     clearPersonal();

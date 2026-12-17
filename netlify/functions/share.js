@@ -1,4 +1,4 @@
-// /m/<id>, /t/<id> и /u/<ник>: страница-«визитка» для ссылок в мессенджерах (Open Graph) + мгновенный редирект в приложение.
+// /m/<id>, /t/<id>, /u/<ник>, /v/<slug> и /p/<код голосования>: страница-«визитка» для ссылок в мессенджерах (Open Graph) + мгновенный редирект в приложение.
 // Мессенджеры не исполняют JS, поэтому читают превью отсюда; человека скрипт сразу переводит на #/mix?id=…, #/tobacco?id=… или #/author?h=…
 const SITE = process.env.SITE_URL || 'https://hookahhub.netlify.app';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,18 +24,27 @@ async function rpc(name, args) {
 export const handler = async (event) => {
     // Netlify не всегда подставляет :id в query редиректа, поэтому берём тип и id из самого пути (/m/<id>, /t/<id>)
     const qs = event.queryStringParameters || {};
-    const pm = String(event.rawUrl || event.path || '').split('?')[0].match(/\/([mtuv])\/([^/?#]+)\/?$/);
+    const pm = String(event.rawUrl || event.path || '').split('?')[0].match(/\/([mtuvp])\/([^/?#]+)\/?$/);
     const code = pm ? pm[1] : qs.type;
-    const type = code === 'u' ? 'user' : code === 'v' ? 'venue' : code === 't' ? 'tobacco' : 'mix';
+    const type = code === 'u' ? 'user' : code === 'v' ? 'venue' : code === 'p' ? 'poll' : code === 't' ? 'tobacco' : 'mix';
     let id = '';
     try { id = decodeURIComponent(pm ? pm[2] : String(qs.id || '')).trim(); } catch { id = ''; }
     const target = type === 'user' ? `${SITE}/#/author?h=${encodeURIComponent(id)}`
         : type === 'venue' ? `${SITE}/#/venue?s=${encodeURIComponent(id)}`
+        : type === 'poll' ? `${SITE}/#/poll?s=${encodeURIComponent(id)}`
         : `${SITE}/#/${type}?id=${encodeURIComponent(id)}`;
-    let title = 'Hookah Hub', desc = 'Миксы, табаки и честный рейтинг от любителей кальяна.', image = `${SITE}/og.png`;
+    let title = 'Hookah Hub', desc = 'Миксы, табаки и честный рейтинг от любителей кальяна.', image = `${SITE}/og-hub.jpg`;
 
     try {
-        if (type === 'venue') {
+        if (type === 'poll') {
+            if (/^[0-9a-f]{10}$/.test(id)) {
+                const p = await rpc('hh_poll_get', { p_slug: id, p_voter: '' });
+                if (p) {
+                    title = p.title || `${p.host} спрашивает: что забьём?`;
+                    desc = `Выберите, что вам по вкусу: ${p.options.map((o) => o.title).join(', ')}. Вход не нужен.`;
+                }
+            }
+        } else if (type === 'venue') {
             if (SLUG.test(id)) {
                 const v = await rpc('hh_venue_by_slug', { p_slug: id });
                 if (v) {
@@ -85,7 +94,7 @@ export const handler = async (event) => {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:site_name" content="Hookah Hub"><meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(image)}"><meta property="og:url" content="${SITE}/${type === 'user' ? 'u' : type === 'venue' ? 'v' : type === 'mix' ? 'm' : 't'}/${esc(id)}">
+<meta property="og:image" content="${esc(image)}"><meta property="og:url" content="${SITE}/${type === 'user' ? 'u' : type === 'venue' ? 'v' : type === 'poll' ? 'p' : type === 'mix' ? 'm' : 't'}/${esc(id)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0;url=${esc(target)}">
 <script>location.replace(${JSON.stringify(target)})</script></head>

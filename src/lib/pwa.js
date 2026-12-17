@@ -78,7 +78,7 @@ export function installSheet() {
     try { localStorage.setItem(SEEN, '1'); } catch {}
     open = sheet(html`<div class="inst">
         <div class="inst__hero"><span class="inst__ring"></span><span class="inst__ring inst__ring--2"></span>
-          <img class="inst__icon" src="/icons/icon-192.png" alt="" draggable="false"></div>
+          <img class="inst__icon" src="/icons/hub.webp" alt="" draggable="false"></div>
         <span class="inst__over">Каталог миксов и табаков</span>
         <h2 class="inst__title">Hookah Hub<br>всегда под рукой</h2>
         <p class="inst__sub">${kind === 'ios' ? 'Добавьте Hookah Hub на экран «Домой» — откроется сразу, без браузера и адресной строки.'
@@ -114,8 +114,9 @@ export function bindInstallButton(btn) {
     if (!btn) return;
     const sync = () => { btn.hidden = isStandalone() || (!deferred && platform() === 'desktop'); };
     btn.addEventListener('click', () => installSheet());
-    subscribePwa(sync);
+    const off = subscribePwa(sync);
     sync();
+    return off;
 }
 
 /* ---------- карточка установки (профиль и главная) ---------- */

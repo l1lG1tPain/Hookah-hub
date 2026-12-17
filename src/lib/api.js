@@ -115,7 +115,7 @@ export async function getMix(id) {
     if (DEMO) {
         const m = demoAllMixes().find((x) => x.id === id);
         if (!m) return null;
-        return { ...normMix(m), ingredients: m.ingredients };
+        return { ...normMix(m), ingredients: await withTags(m.ingredients) };
     }
     const [{ data: m, error }, { data: ing }, { data: agg }] = await Promise.all([
         supabase.from('mixes_with_stats').select('*').eq('id', id).maybeSingle(),
@@ -127,9 +127,9 @@ export async function getMix(id) {
     const mix = normMix(m);
     mix.dist = distFrom(agg) || mix.dist;
     if (mix.dist && mix.avg_score == null) mix.avg_score = avgFromDist(mix.dist);
-    mix.ingredients = (ing || []).map((r) => ({
+    mix.ingredients = await withTags((ing || []).map((r) => ({
         brand: r.brand, tobacco: r.tobacco ?? r.custom_title ?? '—', percent: Number(r.percent) || 0,
-    }));
+    })));
     return mix;
 }
 
@@ -297,13 +297,72 @@ export async function listAllTobaccos() {
     // PostgREST отдаёт максимум 1000 строк за запрос — забираем постранично
     const PAGE = 1000, out = [];
     for (let from = 0; from < 20000; from += PAGE) {
-        const { data, error } = await supabase.from('tobaccos_api').select('id,name,brand_name')
+        const { data, error } = await supabase.from('tobaccos_api').select('id,name,brand_name,tags,votes,avg_score')
             .order('brand_name').order('name').order('id').range(from, from + PAGE - 1);
         if (error) throw error;
         out.push(...data);
         if (data.length < PAGE) break;
     }
-    return out.map((x) => ({ id: x.id, name: x.name, brand_name: x.brand_name || '' }));
+    return out.map((x) => ({ id: x.id, name: x.name, brand_name: x.brand_name || '', tags: x.tags || [], votes: Number(x.votes) || 0, avg_score: x.avg_score == null ? null : Number(x.avg_score) }));
+}
+
+/** Вкусы табаков по паре «бренд + название»: нужны для цвета чаши и «Характера» */
+const tagCache = new Map();
+export async function withTags(rows) {
+    const k = (r) => `${r.brand}|${r.tobacco}`;
+    const need = [...new Set(rows.filter((r) => r.brand && r.tobacco && !tagCache.has(k(r))).map((r) => r.tobacco))];
+    if (need.length) {
+        if (DEMO) demoTobaccos.forEach((t) => tagCache.set(`${t.brand_name}|${t.name}`, { tags: t.tags, description: t.description }));
+        else {
+            for (let i = 0; i < need.length; i += 60) {
+                const { data, error } = await supabase.from('tobaccos_api').select('name,brand_name,tags,description').in('name', need.slice(i, i + 60));
+                if (error) break; // цвет подберётся по названию
+                data.forEach((t) => tagCache.set(`${t.brand_name}|${t.name}`, { tags: t.tags || [], description: t.description || '' }));
+            }
+        }
+    }
+    return rows.map((r) => ({ ...r, ...(tagCache.get(k(r)) || { tags: [] }) }));
+}
+
+/** Состав нескольких миксов сразу: Map(id → ингредиенты с вкусами). Для чаш в списках */
+export async function ingredientsFor(ids) {
+    let rows = [];
+    if (DEMO) {
+        const want = new Set(ids.map(String));
+        rows = demoAllMixes().filter((m) => want.has(String(m.id))).flatMap((m) => m.ingredients.map((i) => ({ ...i, mix_id: m.id })));
+    } else {
+        for (let i = 0; i < ids.length; i += 60) {
+            const { data, error } = await supabase.from('mix_ingredients_api').select('mix_id,brand,tobacco,custom_title,percent,pos')
+                .in('mix_id', ids.slice(i, i + 60)).order('mix_id').order('pos');
+            if (error) throw error;
+            rows.push(...data);
+        }
+    }
+    const out = new Map();
+    for (const r of await withTags(rows)) {
+        const id = String(r.mix_id);
+        if (!out.has(id)) out.set(id, []);
+        out.get(id).push({ brand: r.brand, tobacco: r.tobacco ?? r.custom_title ?? '—', percent: Number(r.percent) || 0, tags: r.tags, description: r.description });
+    }
+    return out;
+}
+
+/** Похожие табаки: общий вкус, без самого табака. [{...табак, match: 0..100}] */
+export async function similarTobaccos(t, limit = 4) {
+    const tags = t.tags || [];
+    if (!tags.length) return [];
+    let items;
+    if (DEMO) items = demoTobaccos.map(normTobacco).filter((x) => x.tags.some((g) => tags.includes(g)));
+    else {
+        const { data, error } = await supabase.from('tobaccos_api').select('*').overlaps('tags', tags)
+            .order('votes', { ascending: false }).limit(200);
+        if (error) return [];
+        items = data.map(normTobacco);
+    }
+    return items.filter((x) => String(x.id) !== String(t.id)).map((x) => {
+        const common = x.tags.filter((g) => tags.includes(g)).length;
+        return { ...x, match: Math.round((200 * common) / (x.tags.length + tags.length)) };
+    }).sort((a, b) => b.match - a.match || (b.avg_score ?? 0) - (a.avg_score ?? 0)).slice(0, limit);
 }
 
 /** Ингредиенты всех миксов — для подбора по «Моей полке» */
@@ -522,3 +581,51 @@ export const pushSubscribe = (sub) => rpc('hh_push_subscribe', { p_endpoint: sub
 export const pushStatus = (endpoint) => rpc('hh_push_status', { p_endpoint: endpoint });
 export const pushPrefs = (endpoint, { ratings = null, daily = null, news = null }) => rpc('hh_push_prefs', { p_endpoint: endpoint, p_ratings: ratings, p_daily: daily, p_news: news });
 export const pushUnsubscribe = (endpoint) => rpc('hh_push_unsubscribe', { p_endpoint: endpoint });
+
+/* ---------------- «На компанию» и пробы миксов персонажей (миграция 20261218) ---------------- */
+const normPoll = (p) => p && ({ ...p, options: p.options.map((o) => ({ pos: o.pos, mix: { type: 'mix', id: o.id, name: o.title, tags: o.tags || [], cover_url: o.image_url || null, votes: 0, avg_score: null,
+    ingredients: (o.ing || []).map((i) => ({ ...i, tobacco: i.tobacco || '—', percent: Number(i.percent) || 0, tags: i.tags || [] })) } })) });
+const missing = (e) => { if (e?.code === 'PGRST202') throw new Error('Эта функция скоро появится'); throw e; };
+
+export async function createPoll(title, mixIds) {
+    if (DEMO) { const slug = Date.now().toString(36); demoLS.set('polls', [{ slug, title, mixes: mixIds, votes: [], closed: false, created_at: new Date().toISOString() }, ...demoLS.get('polls', [])].slice(0, 10)); return slug; }
+    return rpc('hh_poll_create', { p_title: title || '', p_mixes: mixIds }).catch(missing);
+}
+export async function getPoll(slug, voter) {
+    if (DEMO) {
+        const p = demoLS.get('polls', []).find((x) => x.slug === slug);
+        if (!p) return null;
+        const all = demoAllMixes();
+        return normPoll({ ...p, owner: true, host: demoLS.get('user', {})?.name || 'Вы', votes: p.votes.map((v) => ({ ...v, me: v.voter === voter })),
+            options: p.mixes.map((id, i) => { const m = all.find((x) => x.id === id); return { pos: i + 1, id, title: m.title, tags: m.taste_tags, image_url: m.image_url, ing: m.ingredients.map((g) => ({ ...g, tags: demoTobaccos.find((t) => t.name === g.tobacco)?.tags })) }; }) });
+    }
+    return normPoll(await rpc('hh_poll_get', { p_slug: slug, p_voter: voter }).catch(missing));
+}
+export async function votePoll(slug, voter, name, picks) {
+    if (DEMO) { const l = demoLS.get('polls', []), p = l.find((x) => x.slug === slug); p.votes = p.votes.filter((v) => v.voter !== voter); if (picks.length) p.votes.push({ voter, name: name || 'Гость', picks }); demoLS.set('polls', l); return; }
+    return rpc('hh_poll_vote', { p_slug: slug, p_voter: voter, p_name: name, p_picks: picks }).catch(missing);
+}
+export async function closePoll(slug) {
+    if (DEMO) { const l = demoLS.get('polls', []); l.find((x) => x.slug === slug).closed = true; demoLS.set('polls', l); return; }
+    return rpc('hh_poll_close', { p_slug: slug });
+}
+export async function myPolls() {
+    if (DEMO) return demoLS.get('polls', []).map((p) => ({ ...p, votes: p.votes.length, mixes: p.mixes.map((id) => demoAllMixes().find((m) => m.id === id)?.title) }));
+    return (await rpc('hh_my_polls')) || [];
+}
+/** Идеи персонажей, которым не хватает проб: [{ id, crew, name, tags, votes, avg, mine, ing }] */
+export async function ideasPool(limit = 40) {
+    if (DEMO) {
+        const pick = (names, ps) => names.map((n, i) => { const t = demoTobaccos.find((x) => x.name === n); return { id: t.id, tobacco: t.name, brand: t.brand_name, tags: t.tags, percent: ps[i], role: ['base', 'support', 'accent'][i] }; });
+        return [{ id: 'p1', crew: 'vydra', name: 'Ледяной ручей', tags: ['чай и кофе', 'персиковый', 'холодок'], votes: 2, avg: 4.5, ing: pick(['Glitch Ice Tea', 'Peach Yogurt', 'Supernova'], [60, 30, 10]) },
+            { id: 'p2', crew: 'kozlina', name: 'Хмельной обрыв', tags: ['алкогольный', 'ягодный', 'пряный'], votes: 1, avg: 4, ing: pick(['Mulled Wine', 'Black Currant', 'Cinnamon'], [60, 30, 10]) },
+            { id: 'p3', crew: 'zumer', name: 'Дерзкий вайб', tags: ['кислосладкий', 'тропический'], votes: 1, avg: 5, ing: pick(['Guava Rebel', 'Lemonblast', 'Pinkman'], [50, 30, 20]) }];
+    }
+    const { data, error } = await supabase.rpc('hh_ideas_pool', { p_limit: limit });
+    if (error) return [];
+    return (data || []).filter((x) => x.ing?.length > 1).map((x) => ({ ...x, avg: Number(x.avg), tags: x.tags || [], ing: x.ing.map((i) => ({ ...i, tags: i.tags || [] })) }));
+}
+export async function rateIdea(x, score) {
+    if (DEMO) return { id: x.sid || x.id, votes: (x.votes || 0) + 1, avg: score, mix_id: null };
+    return rpc('hh_idea_rate', { p_crew: x.crew, p_name: x.name, p_ingredients: x.ing.map((i) => ({ tobacco_id: i.id, percent: i.percent, role: i.role })), p_score: score });
+}
