@@ -3,7 +3,7 @@ import { listAllTobaccos } from '../lib/api.js';
 import { shopList, toggleShop, inShop, shelfItems, ensureShelfInfo, shelfIds, toggleShelf, matchShelf, bestBuys, allIngredients, customTobaccos, keyOf, LOW, FULL } from '../lib/shelf.js';
 import { openPicker } from '../lib/pickSheet.js';
 import { emptyCrew } from '../lib/crew.js';
-import { pageBar, goBack } from '../components.js';
+import { pageBar, goBack, tobHref, stretch } from '../components.js';
 import { jar, tobaccoColor } from '../lib/looks.js';
 
 export function ShopPage(el) {
@@ -23,7 +23,7 @@ export function ShopPage(el) {
         setHTML(el, html`${pageBar('Список покупок', { right: html`<button type="button" class="rbtn rbtn--on" data-pick aria-label="Добавить табак">${icon('plus')}</button>` })}
           <div class="narrow">
           ${list.length ? html`${after > now ? html`<div class="shopn"><b>${now}<i>${icon('chevron')}</i>${after}</b><span>столько миксов сможете забивать после этих покупок</span></div>` : ''}
-            <div class="rows">${list.map((x) => { const g = gain(x); return html`<div class="buyrow" style="--g1:${tobaccoColor({ name: x.n })}">${jar(tobaccoColor({ name: x.n }), 1)}
+            <div class="rows">${list.map((x) => { const g = gain(x); return html`<div class="buyrow lnk" style="--g1:${tobaccoColor({ name: x.n })}">${stretch(tobHref(x.b, x.n), x.n)}${jar(tobaccoColor({ name: x.n }), 1)}
               <span><b>${x.n}</b><small>${x.b || 'свой табак'}</small>${g > 0 ? html`<em>откроет ${g} ${plural(g, 'микс', 'микса', 'миксов')}</em>` : ''}</span>
               <button type="button" class="rbtn rbtn--ok" data-got data-b="${x.b}" data-n="${x.n}" aria-label="Купил: ${x.n}">${icon('check')}</button>
               <button type="button" class="rowedit__x" data-del data-b="${x.b}" data-n="${x.n}" aria-label="Убрать: ${x.n}">${icon('x')}</button></div>`; })}</div>
@@ -32,10 +32,10 @@ export function ShopPage(el) {
               <button type="button" class="btn btn--lg" data-all>${icon('check')} Всё купил, на полку</button>
               <button type="button" class="btn btn--link" data-share>Скопировать список</button></div>`
             : emptyCrew('dev', 'Что берём в магазине?', 'Запишите любой табак, даже если его никогда не было дома. Посчитаю, сколько миксов он откроет.', html`<button type="button" class="btn btn--accent btn--lg" data-pick>${icon('plus')} Добавить табак</button>`)}
-          ${low.length ? html`<section class="sec"><h2 class="h2">Кончаются</h2><div class="rows">${low.map((t) => html`<div class="buyrow" style="--g1:${tobaccoColor(t)}">${jar(tobaccoColor(t), t.grams / FULL)}
+          ${low.length ? html`<section class="sec"><h2 class="h2">Кончаются</h2><div class="rows">${low.map((t) => html`<div class="buyrow lnk" style="--g1:${tobaccoColor(t)}">${stretch(tobHref(t.brand_name, t.name, t.id), t.name)}${jar(tobaccoColor(t), t.grams / FULL)}
               <span><b>${t.name}</b><small>${t.brand_name}</small><em class="low">осталось ${String(t.grams).replace('.', ',')} г</em></span>
               <button type="button" class="rbtn" data-del data-b="${t.brand_name}" data-n="${t.name}" aria-label="В список: ${t.name}">${icon('plus')}</button></div>`)}</div></section>` : ''}
-          ${tips.length && mine.length ? html`<section class="sec"><h2 class="h2">Что ещё откроет миксы</h2><div class="rows">${tips.map((b) => html`<div class="buyrow" style="--g1:${tobaccoColor(b)}">${jar(tobaccoColor(b), 1)}
+          ${tips.length && mine.length ? html`<section class="sec"><h2 class="h2">Что ещё откроет миксы</h2><div class="rows">${tips.map((b) => html`<div class="buyrow lnk" style="--g1:${tobaccoColor(b)}">${stretch(tobHref(b.brand, b.name), b.name)}${jar(tobaccoColor(b), 1)}
               <span><b>${b.name}</b><small>${b.brand}</small></span><strong>+${b.mixes.length}</strong>
               <button type="button" class="rbtn" data-del data-b="${b.brand}" data-n="${b.name}" aria-label="В список: ${b.name}">${icon('plus')}</button></div>`)}</div></section>` : ''}</div>`);
     }

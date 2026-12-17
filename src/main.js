@@ -5,7 +5,7 @@ import './styles/looks.css';
 
 import { html, raw, icon, setHTML, esc, avatar, installCoverFallback } from './lib/ui.js';
 import { setLooksLoader } from './lib/looks.js';
-import { ingredientsFor } from './lib/api.js';
+import { ingredientsFor, listAllTobaccos } from './lib/api.js';
 import { DEMO } from './lib/supabase.js';
 import { initAuth, subscribe, state } from './lib/store.js';
 import { installFavHandler, syncFavButtons } from './components.js';
@@ -65,8 +65,29 @@ const routes = {
     '/venue': VenuePage,
     '/ratings': RatingsPage,
     '/mix': (el, p) => DetailPage(el, 'mix', p.get('id')),
-    '/tobacco': (el, p) => DetailPage(el, 'tobacco', p.get('id')),
+    '/tobacco': (el, p) => (p.get('id') ? DetailPage(el, 'tobacco', p.get('id')) : tobaccoByName(p)),
 };
+
+// ссылка на табак из состава: там известны только бренд и название
+function tobaccoByName(p) {
+    let alive = true;
+    listAllTobaccos().then((all) => {
+        const t = all.find((x) => x.name === p.get('n') && (x.brand_name || '') === p.get('b'));
+        if (alive) location.replace(t ? `#/tobacco?id=${encodeURIComponent(t.id)}` : '#/catalog');
+    }).catch(() => { if (alive) location.replace('#/catalog'); });
+    return () => { alive = false; };
+}
+
+// переход там, где вложить настоящую ссылку нельзя (внутри другой ссылки или кнопки)
+document.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-href]');
+    if (!x) return;
+    e.preventDefault();
+    e.stopPropagation();
+    location.hash = x.dataset.href;
+}, true);
+// без зума: iOS не слушает user-scalable=no
+document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // нижняя панель телефона; середина — «Что забьём»
 const NAV = [

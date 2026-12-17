@@ -5,6 +5,11 @@ import { hasRating, votesLeft } from './lib/rating.js';
 import { look, coal, tasteDot } from './lib/looks.js';
 
 export const href = (item) => `#/${item.type}?id=${encodeURIComponent(item.id)}`;
+/** Страница табака по id или по «бренд + название»; у своего табака без бренда страницы нет */
+export const tobHref = (brand, name, id) => (id && !String(id).startsWith('c:') ? `#/tobacco?id=${encodeURIComponent(id)}`
+    : brand ? `#/tobacco?b=${encodeURIComponent(brand)}&n=${encodeURIComponent(name)}` : null);
+/** Ссылка на всю строку (родителю нужен класс lnk); кнопки внутри остаются сверху */
+export const stretch = (url, label) => (url ? html`<a class="stretch" href="${url}" aria-label="${label}"></a>` : '');
 
 export function scoreBadge(item, cls = '') {
     if (!hasRating(item)) return html`<span class="score score--new ${cls}" title="${item.votes ? `Нужно ещё ${votesLeft(item)} оц. для рейтинга` : 'Ещё не оценивали'}">новый</span>`;

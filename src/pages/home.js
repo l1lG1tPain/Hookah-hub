@@ -1,7 +1,7 @@
 import { html, icon, setHTML, cover, fmtScore, votesText, plural } from '../lib/ui.js';
 import { listMixes, getMix, getPublishedMixes } from '../lib/api.js';
 import { state as store, subscribe } from '../lib/store.js';
-import { card, rowItem, href, favButton } from '../components.js';
+import { card, rowItem, href, favButton, tobHref } from '../components.js';
 import { hasRating } from '../lib/rating.js';
 import { look, bowl, coal, stack, segments } from '../lib/looks.js';
 import { TASTE_COLOR } from '../lib/tastes.js';
@@ -72,7 +72,7 @@ export function HomePage(el) {
             <div class="pickcard__body">
               <h2><a href="${href(m)}">${m.name}</a></h2>
               ${ing.length ? stack(segments(ing)) : ''}
-              <p>${ing.map((i) => i.tobacco).join(', ')}${home ? '. Всё есть на вашей полке.' : ''}</p>
+              <p>${ing.map((i, k) => { const u = tobHref(i.brand, i.tobacco); return html`${k ? ', ' : ''}${u ? html`<a class="tlink" href="${u}">${i.tobacco}</a>` : i.tobacco}`; })}${home ? '. Всё есть на вашей полке.' : ''}</p>
               <div class="pickcard__btns"><a class="btn btn--accent btn--lg" href="#/cook?id=${encodeURIComponent(m.id)}">${icon('flame')} Забить</a>${favButton('mix', m.id, 'fav--lg')}</div>
             </div></article>`);
     }

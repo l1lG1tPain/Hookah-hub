@@ -583,7 +583,7 @@ export const pushPrefs = (endpoint, { ratings = null, daily = null, news = null 
 export const pushUnsubscribe = (endpoint) => rpc('hh_push_unsubscribe', { p_endpoint: endpoint });
 
 /* ---------------- «На компанию» и пробы миксов персонажей (миграция 20261218) ---------------- */
-const normPoll = (p) => p && ({ ...p, options: p.options.map((o) => ({ pos: o.pos, mix: { type: 'mix', id: o.id, name: o.title, tags: o.tags || [], cover_url: o.image_url || null, votes: 0, avg_score: null,
+const normPoll = (p) => p && ({ ...p, options: (p.options || []).map((o) => ({ pos: o.pos, mix: { type: 'mix', id: o.id, name: o.title, tags: o.tags || [], cover_url: o.image_url || null, votes: 0, avg_score: null,
     ingredients: (o.ing || []).map((i) => ({ ...i, tobacco: i.tobacco || '—', percent: Number(i.percent) || 0, tags: i.tags || [] })) } })) });
 const missing = (e) => { if (e?.code === 'PGRST202') throw new Error('Эта функция скоро появится'); throw e; };
 

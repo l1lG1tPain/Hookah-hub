@@ -3,7 +3,7 @@ import { html, icon, setHTML, toast, plural } from '../lib/ui.js';
 import { listMixes } from '../lib/api.js';
 import { state } from '../lib/store.js';
 import { scoreIdea, canSend, NEED } from '../lib/ideaRate.js';
-import { pageBar, goBack, rowItem, tag, coalScale } from '../components.js';
+import { pageBar, goBack, rowItem, tag, coalScale, tobHref, stretch } from '../components.js';
 import { look, bowl, jar, stack, segments, tobaccoColor, character, CHARACTER } from '../lib/looks.js';
 import { ensureShelfInfo, findOnShelf, inShop, toggleShop, shelfIds, FULL } from '../lib/shelf.js';
 import { crewById, face, figure, madeBy, emptyCrew } from '../lib/crew.js';
@@ -46,7 +46,7 @@ export function IdeaPage(el, params) {
             ${x.score ? '' : html`<a class="btn btn--accent btn--lg" href="#/cook?id=${encodeURIComponent(x.id)}">${icon('flame')} ${x.base ? 'Забить' : 'Забить на пробу'}</a>`}
             <section class="panel"><div class="sec__h"><h2 class="h2">Состав</h2><span class="muted small">${(x.scheme || x.ing.map((i) => i.percent).join('/')).replace(/\//g, ' / ')}</span></div>
               ${stack(segments(x.ing))}
-              <ul class="ing">${x.ing.map((i, k) => html`<li>${jar(tobaccoColor(i), have[k] ? (have[k].grams == null ? 1 : have[k].grams / FULL) : shelf ? .015 : 1, 'jar--s')}
+              <ul class="ing">${x.ing.map((i, k) => html`<li class="lnk">${stretch(tobHref(i.brand, i.tobacco, i.id), i.tobacco)}${jar(tobaccoColor(i), have[k] ? (have[k].grams == null ? 1 : have[k].grams / FULL) : shelf ? .015 : 1, 'jar--s')}
                 <span class="ing__name"><b>${i.tobacco}</b><small>${i.brand}${have[k] ? ', есть дома' : ''}</small><em>${ROLE[i.role]}: ${why(i.tags, i.role, base.tags)}</em></span><span class="ing__pct">${i.percent}<small>%</small></span></li>`)}</ul>
               ${x.used !== x.src ? html`<p class="note">Только с вашей полки не сложилось, поэтому взяли ещё табак из каталога.</p>` : ''}
               ${miss.length ? html`<button type="button" class="btn btn--block" data-buy ${listed ? 'disabled' : ''}>${listed ? html`${icon('check')} В списке покупок` : html`${icon('cart')} ${miss.length === 1 ? `${miss[0].tobacco} в список покупок` : shelf ? `Недостающее в список покупок` : 'Всё в список покупок'}`}</button>` : ''}</section>

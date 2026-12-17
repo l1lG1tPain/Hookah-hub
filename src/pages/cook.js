@@ -4,7 +4,7 @@ import { scoreIdea } from '../lib/ideaRate.js';
 import { loadMix, isIdea, getIdea } from '../lib/ideas.js';
 import { crewById, madeBy, face, onScore } from '../lib/crew.js';
 import { state, setRating, myScore } from '../lib/store.js';
-import { pageBar, goBack, coalScale } from '../components.js';
+import { pageBar, goBack, coalScale, tobHref, stretch } from '../components.js';
 import { look, bowl, jar, tobaccoColor, rememberIngredients } from '../lib/looks.js';
 import { findOnShelf, ensureShelfInfo, setGrams, FULL } from '../lib/shelf.js';
 import { addSession } from '../lib/journal.js';
@@ -53,7 +53,7 @@ export function CookPage(el, params) {
           <div class="cookp__g"><b>${st.bowl}</b><small>г</small></div>
           <div class="bowls" role="group" aria-label="Размер чаши">${BOWLS.map((g) => html`<button type="button" class="chip ${g === st.bowl ? 'on' : ''}" data-bowl="${g}" aria-pressed="${g === st.bowl}">${g} г</button>`)}</div>
           ${ing.length ? html`<ul class="ing panel">${ing.map((i) => { const h = findOnShelf(i.brand, i.tobacco); const need = gram(st.bowl * i.percent / 100);
-              return html`<li>${jar(tobaccoColor(i), h ? (h.grams == null ? 1 : h.grams / FULL) : 1, 'jar--s')}<span class="ing__name"><b>${i.tobacco}</b><small class="${h?.grams != null && h.grams < need ? 'low' : ''}">${h?.grams != null && h.grams < need ? `на полке только ${num(h.grams)} г` : i.brand || 'свой табак'}</small></span><span class="ing__pct">${num(need)}<small>г</small></span></li>`; })}</ul>` : ''}
+              return html`<li class="lnk">${stretch(tobHref(i.brand, i.tobacco), i.tobacco)}${jar(tobaccoColor(i), h ? (h.grams == null ? 1 : h.grams / FULL) : 1, 'jar--s')}<span class="ing__name"><b>${i.tobacco}</b><small class="${h?.grams != null && h.grams < need ? 'low' : ''}">${h?.grams != null && h.grams < need ? `на полке только ${num(h.grams)} г` : i.brand || 'свой табак'}</small></span><span class="ing__pct">${num(need)}<small>г</small></span></li>`; })}</ul>` : ''}
           <p class="note">Забивайте слоями и не утрамбовывайте, до края оставьте 2–3 мм. Натяните фольгу без складок или накройте колпаком.</p>
           <button type="button" class="btn btn--accent btn--lg" data-go="0">${icon('flame')} Чаша готова, греем угли</button>
           <p class="note note--c">Курение вредит здоровью</p></div>`);

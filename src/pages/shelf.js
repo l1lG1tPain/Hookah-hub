@@ -2,7 +2,7 @@ import { html, icon, setHTML, toast, sheet, plural } from '../lib/ui.js';
 import { listAllTobaccos, getPublishedMixes } from '../lib/api.js';
 import { shelfIds, shelfItems, ensureShelfInfo, toggleShelf, setGrams, matchShelf, bestBuys, customTobaccos, allIngredients, keyOf, inShop, toggleShop, shopList, FULL, LOW } from '../lib/shelf.js';
 import { sortTop } from '../lib/rating.js';
-import { rowItem, href } from '../components.js';
+import { rowItem, href, tobHref, stretch } from '../components.js';
 import { look, bowl, jar, jarLabel, tobaccoColor } from '../lib/looks.js';
 import { openPoll } from '../lib/pollSheet.js';
 import { state } from '../lib/store.js';
@@ -113,15 +113,15 @@ export function ShelfPage(el) {
             pool = ready.length ? ready : almost;
 
             const buy = bestBuys(match.almost).find((b) => b.mixes.some((id) => byId.has(String(id))));
-            setHTML($('#buy'), buy ? html`<section class="buy"><div class="buy__h">${jar(tobaccoColor(buy), 1)}
+            setHTML($('#buy'), buy ? html`<section class="buy"><div class="buy__h lnk">${stretch(tobHref(buy.brand, buy.name), buy.name)}${jar(tobaccoColor(buy), 1)}
                 <div><small>Лучше всего докупить</small><h2>${buy.name}</h2><span>${buy.brand || 'свой табак'}</span></div>
                 <div class="buy__n"><b>+${buy.mixes.length}</b><span>${plural(buy.mixes.length, 'микс откроется', 'микса откроются', 'миксов откроются')}</span></div></div>
-              <ul>${buy.mixes.map((id) => byId.get(String(id))).filter(Boolean).slice(0, 3).map((m) => html`<li ${look(m)}>${bowl('bowl--sm')}${m.name}</li>`)}</ul>
+              <ul>${buy.mixes.map((id) => byId.get(String(id))).filter(Boolean).slice(0, 3).map((m) => html`<li class="lnk" ${look(m)}>${stretch(href(m), m.name)}${bowl('bowl--sm')}${m.name}</li>`)}</ul>
               <div class="buy__b"><button type="button" class="btn" data-shop="${keyOf(buy.brand, buy.name)}" data-b="${buy.brand}" data-n="${buy.name}">${inShop(buy.brand, buy.name) ? html`${icon('check')} В списке` : html`${icon('plus')} В список`}</button>
                 <button type="button" class="btn btn--light" data-bought data-b="${buy.brand}" data-n="${buy.name}">${icon('check')} Уже купил</button></div></section>` : '');
 
             const section = (name, list, sub) => (list.length ? html`<section class="sec"><div class="sec__h"><h2 class="h2">${name}</h2><span class="muted">${list.length}</span></div>
-                <div class="rows">${list.slice(0, MIX_LIMIT).map((m) => rowItem(m, sub ? { sub: html`${missing.get(String(m.id)).map((x) => html`<span class="need"><i class="dot" style="background:${tobaccoColor(x)}"></i>${x.name}</span>`)}` } : {
+                <div class="rows">${list.slice(0, MIX_LIMIT).map((m) => rowItem(m, sub ? { sub: html`${missing.get(String(m.id)).map((x) => html`<span class="need" data-href="${tobHref(x.brand, x.name) ?? href(m)}"><i class="dot" style="background:${tobaccoColor(x)}"></i>${x.name}</span>`)}` } : {
                     right: html`<span class="go" data-cook="${m.id}" aria-label="Забить">${icon('flame')}</span>` }))}</div></section>` : '');
             setHTML(box, html`<div class="ready"><b>${ready.length}</b><h2>${plural(ready.length, 'микс', 'микса', 'миксов')} можно забить сейчас</h2></div>
               ${ready.length ? html`<div class="rows">${ready.slice(0, MIX_LIMIT).map((m) => rowItem(m, { right: html`<span class="go" data-cook="${m.id}">${icon('flame')}</span>` }))}</div>`

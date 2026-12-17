@@ -1,7 +1,7 @@
 import { html, icon, setHTML, sheet, debounce, fmtScore, votesText, cover } from '../lib/ui.js';
 import { getMix, listMixes } from '../lib/api.js';
 import { hasRating } from '../lib/rating.js';
-import { href, pageBar, goBack, tag } from '../components.js';
+import { href, pageBar, goBack, tag, tobHref, stretch } from '../components.js';
 import { look, coal, stack, segments, character, CHARACTER } from '../lib/looks.js';
 
 
@@ -49,7 +49,7 @@ export function ComparePage(el, params) {
             <div class="cmp__score">${hasRating(m) ? html`${coal(m.avg_score)}<b>${fmtScore(m.avg_score)}</b><small>${votesText(m.votes)}</small>` : html`<small>Мало оценок</small>`}</div>
             <div class="card__tags">${(m.tags || []).map((t) => tag(t, other && (other.tags || []).includes(t) ? 'tag--common' : ''))}</div>
             ${stack(segments(m.ingredients))}
-            <ul class="ing ing--sm">${(m.ingredients || []).map((x, i) => html`<li class="${shared.has(x.tobacco) ? 'ing--shared' : ''}">
+            <ul class="ing ing--sm">${(m.ingredients || []).map((x, i) => html`<li class="lnk ${shared.has(x.tobacco) ? 'ing--shared' : ''}">${stretch(tobHref(x.brand, x.tobacco), x.tobacco)}
               <span class="ing__dot" style="background:${segments(m.ingredients)[i][0]}"></span>
               <span class="ing__name"><b>${x.tobacco}</b>${x.brand ? html`<small>${x.brand}</small>` : ''}</span><span class="ing__pct">${x.percent}%</span></li>`)}</ul>
           </div>`;

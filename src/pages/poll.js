@@ -1,7 +1,7 @@
 /* «На компанию»: голосование по ссылке /p/<код>. Гость отмечает всё, что ему подходит; чаша делится по голосам. */
 import { html, icon, setHTML, plural, toast } from '../lib/ui.js';
 import { getPoll, votePoll, closePoll } from '../lib/api.js';
-import { pageBar, goBack } from '../components.js';
+import { pageBar, goBack, href } from '../components.js';
 import { bowl, stops, segments, rememberIngredients } from '../lib/looks.js';
 import { sharePoll } from '../lib/pollSheet.js';
 import { emptyCrew, figure, crewById, any, CREW } from '../lib/crew.js';
@@ -26,6 +26,11 @@ export function PollPage(el, params) {
     }
 
     function paint() {
+        // автор мог удалить микс из голосования
+        if (p.options.length < 2) {
+            setHTML(el, html`<div class="empty empty--page"><b>Голосование недоступно</b><span>Один из миксов удалён</span><a class="btn" href="#/">На главную</a></div>`);
+            return;
+        }
         const me = mine(), n = p.votes.length, cs = colors(), open = !p.closed && (!me || editing);
         picks ??= new Set(me?.picks || []);
         const ranked = [...p.options].sort((a, b) => count(b) - count(a) || a.pos - b.pos), top = ranked[0], best = count(top), tie = n && count(ranked[1]) === best;
@@ -39,7 +44,7 @@ export function PollPage(el, params) {
             <p>${!n ? `${p.host} зовёт выбрать микс. Голосов пока нет, начните вы.` : p.closed || (n > 1 && !tie) ? `${p.closed ? 'Выбрали' : 'Лидирует'}: ${best} из ${n} ${plural(n, 'голоса', 'голосов', 'голосов')}` : tie && n > 1 ? `Пока ничья, ${n} ${plural(n, 'голос', 'голоса', 'голосов')}` : `${n} ${plural(n, 'голос', 'голоса', 'голосов')}, ждём остальных`}</p></div></div>
           <div class="poll__main">
           ${open ? html`<p class="poll__q">Отметьте всё, что вам по вкусу</p>` : ''}
-          <div class="poll__list">${(open ? p.options : ranked).map((o) => { const i = p.options.indexOf(o), c = count(o), on = picks.has(o.pos); return html`<button type="button" class="popt ${open && on ? 'on' : ''}" ${open ? '' : 'disabled'} data-pos="${o.pos}" aria-pressed="${on}" style="--g1:${cs[i]};--w:${n ? c / n * 100 : 0}%;--s:${stops(segments(o.mix.ingredients))}">
+          <div class="poll__list">${(open ? p.options : ranked).map((o) => { const i = p.options.indexOf(o), c = count(o), on = picks.has(o.pos); return html`<button type="button" class="popt ${open && on ? 'on' : ''}" ${open ? html`data-pos="${o.pos}" aria-pressed="${on}"` : html`data-href="${href(o.mix)}"`} style="--g1:${cs[i]};--w:${n ? c / n * 100 : 0}%;--s:${stops(segments(o.mix.ingredients))}">
               ${bowl('bowl--sm')}<span><b>${o.mix.name}</b><small>${o.mix.ingredients.map((x) => x.tobacco).join(', ')}</small></span>
               <em>${open ? icon(on ? 'check' : 'plus') : html`${c}<small>/${n}</small>`}</em></button>`; })}</div>
           ${open ? html`<div class="poll__me"><input class="input" id="vn" maxlength="20" placeholder="Как вас зовут?" value="${name}" autocomplete="given-name"><button type="button" class="btn btn--accent btn--lg" data-vote ${picks.size || me ? '' : 'disabled'}>${me ? 'Изменить голос' : 'Проголосовать'}</button></div>`

@@ -5,7 +5,7 @@ import { pickMix } from './compare.js';
 import { openGrams } from '../lib/gramsSheet.js';
 import { DEMO } from '../lib/supabase.js';
 import { state, myScore, setRating, subscribe, refreshUser } from '../lib/store.js';
-import { favButton, distribution, card, rowItem, tag, coalScale } from '../components.js';
+import { favButton, distribution, card, rowItem, tag, coalScale, tobHref, stretch } from '../components.js';
 import { onShelf, toggleShelf, findOnShelf, ensureShelfInfo, gramsOf, setGrams, inShop, toggleShop, FULL, LOW } from '../lib/shelf.js';
 import { look, bowl, jar, coal, stack, segments, tobaccoColor, character, CHARACTER, rememberIngredients } from '../lib/looks.js';
 import { openPoll } from '../lib/pollSheet.js';
@@ -63,7 +63,7 @@ export function DetailPage(el, type, id) {
           ${stack(segments(ing))}
           <ul class="ing">${ing.map((i, n) => {
               const g = have[n]?.grams;
-              return html`<li>${jar(tobaccoColor(i), have[n] ? (g == null ? 1 : g / FULL) : 0.015, 'jar--s')}
+              return html`<li class="lnk">${stretch(tobHref(i.brand, i.tobacco), i.tobacco)}${jar(tobaccoColor(i), have[n] ? (g == null ? 1 : g / FULL) : 0.015, 'jar--s')}
               <span class="ing__name"><b>${i.tobacco}</b><small>${[i.brand || 'свой табак', have[n] ? (g == null ? 'есть дома' : `есть ${String(g).replace('.', ',')} г`) : ''].filter(Boolean).join(' · ')}</small></span>
               <span class="ing__pct">${i.percent}<small>%</small></span></li>`;
           })}</ul>
