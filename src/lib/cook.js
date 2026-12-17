@@ -30,7 +30,7 @@ export function openCook(mix) {
             <button class="btn btn--sm btn--ghost" data-stop>Стоп</button></div>
           <ol class="cook__steps">${STEPS.map((st, i) => html`<li><div><b>${st.t}</b><p class="muted small">${st.d}</p></div>
             ${st.timer ? html`<button class="btn btn--sm" data-timer="${i}">${icon('flame')} ${Math.round(st.timer / 60)} мин</button>` : ''}</li>`)}</ol>
-          <p class="muted small">Экран не погаснет, пока идёт таймер. Курение вредит здоровью.</p>`);
+          <p class="muted small">Экран не погаснет, пока идёт таймер. Курение вредит здоровью.<br>Но для калика мы сделали исключение))</p>`);
     }
     async function start(i) {
         stop();

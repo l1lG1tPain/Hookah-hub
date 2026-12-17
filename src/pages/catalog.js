@@ -8,11 +8,14 @@ import { openTobaccoSheet } from '../lib/tobaccoForm.js';
 import { DEMO } from '../lib/supabase.js';
 
 const SORTS = [['new', 'Новые'], ['top', 'Лучшие'], ['popular', 'Популярные']];
-const LIMIT = 60;
+const PAGE = 60;
 
 // фильтры переживают переходы между страницами
 const f = { tab: 'mixes', q: '', sort: 'new', tags: new Set(), brands: new Set() };
 let brandsCache = null;
+// загруженное и место прокрутки: чтобы «назад» из карточки не отбрасывал в начало списка
+let back = null;
+const keyNow = () => JSON.stringify([f.tab, f.q.trim(), f.sort, [...f.tags], [...f.brands]]);
 
 export function CatalogPage(el, params) {
     // ссылка с главной: #/catalog?tag=свежий — начинает с чистого фильтра
@@ -34,7 +37,8 @@ export function CatalogPage(el, params) {
       <div class="chips" id="chips"></div>
       <div class="chips" id="brands" hidden></div>
       <div class="cinfo"><span id="count"></span><div class="pills" id="sort">${SORTS.map(([k, l]) => html`<button type="button" data-sort="${k}">${l}</button>`)}</div></div>
-      <div class="grid" id="list"></div>`);
+      <div class="grid" id="list"></div>
+      <div class="cmore" id="more" hidden><button type="button" class="btn" id="moreBtn">Показать ещё</button></div>`);
 
     const $ = (s) => el.querySelector(s);
     const list = $('#list');
@@ -53,21 +57,53 @@ export function CatalogPage(el, params) {
         if (!br.hidden) setHTML(br, brandsCache.map((b) => html`<button type="button" class="chip chip--brand ${f.brands.has(b) ? 'on' : ''}" data-brand="${b}">${b}</button>`));
     }
 
-    const find = (tags = [...f.tags], limit = LIMIT) => {
-        const o = { q: f.q.trim(), sort: f.sort, tags, brands: [...f.brands], limit };
+    const find = (tags = [...f.tags], offset = 0, limit = PAGE) => {
+        const o = { q: f.q.trim(), sort: f.sort, tags, brands: [...f.brands], offset, limit };
         return f.tab === 'mixes' ? listMixes(o) : listTobaccos(o);
     };
-    const countText = (n) => (n >= LIMIT ? `Первые ${LIMIT}` : f.tab === 'mixes' ? `${n} ${plural(n, 'микс', 'микса', 'миксов')}` : `${n} ${plural(n, 'табак', 'табака', 'табаков')}`);
+    const countText = (n) => (f.tab === 'mixes' ? `${n} ${plural(n, 'микс', 'микса', 'миксов')}` : `${n} ${plural(n, 'табак', 'табака', 'табаков')}`);
 
-    let seq = 0;
+    let seq = 0, shown = [], total = 0, busy = false;
+    const more = $('#more'), moreBtn = $('#moreBtn');
+    const paintMore = () => {
+        more.hidden = shown.length >= total;
+        moreBtn.disabled = busy;
+        moreBtn.textContent = busy ? 'Загружаем…' : 'Показать ещё';
+    };
+    const near = () => more.isConnected && !more.hidden && more.getBoundingClientRect().top < innerHeight + 800;
+
+    async function loadMore() {
+        if (busy || shown.length >= total || !more.isConnected) return;
+        const my = seq;
+        busy = true; paintMore();
+        let ok = false;
+        try {
+            const items = await find([...f.tags], shown.length);
+            if (my !== seq) return;
+            const have = new Set(shown.map((x) => x.id)), fresh = items.filter((x) => !have.has(x.id));
+            list.append(...setHTML(document.createElement('div'), fresh.map(card)).children);
+            shown = shown.concat(fresh);
+            total = fresh.length ? items.total : shown.length;
+            ok = true;
+        } catch (e) {
+            console.error(e);
+            toast('Не удалось догрузить, проверьте соединение', 'err');
+        } finally {
+            if (my === seq) { busy = false; paintMore(); }
+        }
+        if (ok && near()) loadMore();   // наблюдатель не повторяет сигнал, пока конец списка остаётся на экране
+    }
+
     async function load() {
         const my = ++seq;
+        busy = false; shown = []; total = 0; more.hidden = true;
         list.classList.add('loading');
         if (!list.children.length) setHTML(list, skeletonCards(6));
         try {
             const items = await find();
             if (my !== seq) return;
-            $('#count').textContent = items.length ? countText(items.length) : '';
+            shown = items; total = items.total;
+            $('#count').textContent = items.length ? countText(total) : '';
             setHTML(list, items.length ? items.map(card) : html`
               <div class="empty empty--crew">${figure(crewById('kozlina'))}<b>Ничего не нашли</b>
               <span>Попробуйте убрать часть вкусов или изменить запрос</span>
@@ -76,7 +112,7 @@ export function CatalogPage(el, params) {
             console.error(e);
             if (my === seq) setHTML(list, html`<div class="empty"><b>Не удалось загрузить</b><span>Проверьте соединение</span><button type="button" class="btn" id="retry">Повторить</button></div>`);
         } finally {
-            if (my === seq) list.classList.remove('loading');
+            if (my === seq) { list.classList.remove('loading'); paintMore(); }
         }
     }
 
@@ -91,8 +127,8 @@ export function CatalogPage(el, params) {
             setHTML(s.body.querySelector('#tg'), TASTE_GROUPS.map(([g, ts]) => html`<section><h3>${g}</h3><div class="chips chips--wrap">${ts.map((t) => tasteChip(t, sel.has(t)))}</div></section>`));
             const k = ++my; go.textContent = 'Считаем…';
             try {
-                const n = (await find([...sel])).length;
-                if (k === my) go.textContent = n ? (n >= LIMIT ? `Показать первые ${LIMIT}` : `Показать ${countText(n)}`) : 'Ничего не найдётся';
+                const n = (await find([...sel], 0, 1)).total;
+                if (k === my) go.textContent = n ? `Показать ${countText(n)}` : 'Ничего не найдётся';
             } catch { if (k === my) go.textContent = 'Показать'; }
         };
         s.body.addEventListener('click', (e) => {
@@ -130,8 +166,21 @@ export function CatalogPage(el, params) {
     $('#q').addEventListener('input', debounce((e) => { f.q = e.target.value; $('#qClear').hidden = !f.q; load(); }, 280));
     $('#qClear').addEventListener('click', (e) => { e.preventDefault(); f.q = ''; $('#q').value = ''; $('#qClear').hidden = true; load(); $('#q').focus(); });
 
+    // клик по карточке — запоминаем список; восстанавливаем один раз
+    list.addEventListener('click', (e) => { if (e.target.closest('a[href]') && shown.length) back = { key: keyNow(), shown, total, y: scrollY }; });
+    moreBtn.addEventListener('click', loadMore);
+    new IntersectionObserver((es) => { if (es[0].isIntersecting && more.isConnected) loadMore(); }, { rootMargin: '800px 0px' }).observe(more);
+
     needBrands();
     paintControls();
-    load();
+    if (back?.key === keyNow()) {
+        const { shown: s, total: t, y } = back;
+        shown = s; total = t;
+        $('#count').textContent = countText(total);
+        setHTML(list, shown.map(card));
+        paintMore();
+        requestAnimationFrame(() => window.scrollTo({ top: y }));
+    } else load();
+    back = null;
     if (params?.get('focus')) setTimeout(() => $('#q')?.focus(), 80);
 }

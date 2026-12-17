@@ -56,18 +56,33 @@ const normTobacco = (x) => ({
 });
 
 /* ---------------- каталог ---------------- */
+// «Лучшие» пересортировываются на клиенте, поэтому первые TOP_WINDOW берём одним окном, дальше — порядок базы
+const TOP_WINDOW = 300;
+const withTotal = (items, total) => Object.assign(items, { total });
+
+/** Страница выборки [offset, offset+limit); .total — сколько всего подходит под фильтр */
+async function fetchPage(r, norm, sort, offset, limit) {
+    const windowed = sort === 'top' && offset < TOP_WINDOW;
+    // id в конце: у залитых пачкой записей одинаковый created_at, без него страницы пересекаются
+    r = r.order('id');
+    const { data, error, count } = await (windowed ? r.range(0, Math.max(TOP_WINDOW, offset + limit) - 1) : r.range(offset, offset + limit - 1));
+    if (error) throw error;
+    const out = data.map(norm);
+    return withTotal(windowed ? sortTop(out).slice(offset, offset + limit) : out, count ?? out.length);
+}
 const escLike = (s) => s.replace(/[,()]/g, ' ').replace(/[%_\\]/g, (m) => '\\' + m);
 
 const demoUserMixes = () => { try { return JSON.parse(localStorage.getItem('hh-demo-mymixes')) || []; } catch { return []; } };
 const demoAllMixes = () => [...demoUserMixes(), ...demoMixes];
 
-export async function listMixes({ q = '', tags = [], sort = 'new', limit = 60, author = null } = {}) {
+export async function listMixes({ q = '', tags = [], sort = 'new', limit = 60, offset = 0, author = null } = {}) {
     if (DEMO) {
         let all = demoAllMixes().map(normMix);
         if (author) all = all.filter((m) => m.author_id === author);
-        return demoFilter(all, { q, tags, sort }).slice(0, limit);
+        const found = demoFilter(all, { q, tags, sort });
+        return withTotal(found.slice(offset, offset + limit), found.length);
     }
-    let r = supabase.from('mixes_with_stats').select('*').eq('is_published', true);
+    let r = supabase.from('mixes_with_stats').select('*', { count: 'exact' }).eq('is_published', true);
     if (author) r = r.eq('author_id', author);
     if (q) r = r.ilike('title', `%${escLike(q)}%`);
     if (tags.length) r = r.contains('taste_tags', tags);
@@ -76,19 +91,17 @@ export async function listMixes({ q = '', tags = [], sort = 'new', limit = 60, a
         : sort === 'popular'
             ? r.order('votes', { ascending: false }).order('avg_score', { ascending: false, nullsFirst: false })
             : r.order('created_at', { ascending: false });
-    const { data, error } = await r.limit(sort === 'top' ? Math.max(limit, 300) : limit);
-    if (error) throw error;
-    const out = data.map(normMix);
-    return sort === 'top' ? sortTop(out).slice(0, limit) : out;
+    return fetchPage(r, normMix, sort, offset, limit);
 }
 
-export async function listTobaccos({ q = '', tags = [], brands = [], sort = 'new', limit = 60 } = {}) {
+export async function listTobaccos({ q = '', tags = [], brands = [], sort = 'new', limit = 60, offset = 0 } = {}) {
     if (DEMO) {
         let items = demoTobaccos.map(normTobacco);
         if (brands.length) items = items.filter((x) => brands.includes(x.brand_name));
-        return demoFilter(items, { q, tags, sort }).slice(0, limit);
+        const found = demoFilter(items, { q, tags, sort });
+        return withTotal(found.slice(offset, offset + limit), found.length);
     }
-    let r = supabase.from('tobaccos_api').select('*');
+    let r = supabase.from('tobaccos_api').select('*', { count: 'exact' });
     if (q) r = r.or(`name.ilike.%${escLike(q)}%,brand_name.ilike.%${escLike(q)}%`);
     if (brands.length) r = r.in('brand_name', brands);
     if (tags.length) r = r.contains('tags', tags);
@@ -97,10 +110,7 @@ export async function listTobaccos({ q = '', tags = [], brands = [], sort = 'new
         : sort === 'popular'
             ? r.order('votes', { ascending: false })
             : r.order('created_at', { ascending: false });
-    const { data, error } = await r.limit(sort === 'top' ? Math.max(limit, 300) : limit);
-    if (error) throw error;
-    const out = data.map(normTobacco);
-    return sort === 'top' ? sortTop(out).slice(0, limit) : out;
+    return fetchPage(r, normTobacco, sort, offset, limit);
 }
 
 export async function listBrands() {

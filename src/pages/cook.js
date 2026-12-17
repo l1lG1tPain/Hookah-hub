@@ -56,7 +56,7 @@ export function CookPage(el, params) {
               return html`<li class="lnk">${stretch(tobHref(i.brand, i.tobacco), i.tobacco)}${jar(tobaccoColor(i), h ? (h.grams == null ? 1 : h.grams / FULL) : 1, 'jar--s')}<span class="ing__name"><b>${i.tobacco}</b><small class="${h?.grams != null && h.grams < need ? 'low' : ''}">${h?.grams != null && h.grams < need ? `на полке только ${num(h.grams)} г` : i.brand || 'свой табак'}</small></span><span class="ing__pct">${num(need)}<small>г</small></span></li>`; })}</ul>` : ''}
           <p class="note">Забивайте слоями и не утрамбовывайте, до края оставьте 2–3 мм. Натяните фольгу без складок или накройте колпаком.</p>
           <button type="button" class="btn btn--accent btn--lg" data-go="0">${icon('flame')} Чаша готова, греем угли</button>
-          <p class="note note--c">Курение вредит здоровью</p></div>`);
+          <p class="note note--c">Курение вредит здоровью.<br>Но для калика мы сделали исключение))</p></div>`);
     }
 
     function timer() {
