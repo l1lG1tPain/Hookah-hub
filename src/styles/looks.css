@@ -324,7 +324,7 @@ html { touch-action: pan-x pan-y; }
 .grams input { width: 100%; height: 44px; accent-color: var(--lime); } .grams__q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: center; margin-bottom: 8px; } .picker .grams__q { justify-content: flex-start; } .grams__q .chip { padding: 0 12px; font-size: 13px; }
 .pickrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; } .pickrow > span:not(.jar) { flex: 1; min-width: 0; } .pickrow b { display: block; font-size: 15px; font-weight: 800; } .pickrow small { font-size: 12.5px; font-weight: 600; color: var(--muted); } .pickrow em { font-style: normal; min-width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 800; border-radius: 22px; background: var(--surface-2); } .pickrow.on em { background: none; color: var(--lime-text); }
 .picker .h2 { margin: 0 44px 14px 0; } .picker__list { gap: 0; } .picker__group { margin-bottom: 14px; } .picker__item { display: flex; align-items: center; gap: 12px; min-height: 46px; } .picker__brand { letter-spacing: 0; text-transform: none; font-size: 13px; } .picker__custom { color: var(--text); border-radius: 18px; }
-.buyrow { --ga: 28%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 24px; } .buyrow .jar { width: 52px; } .buyrow > span:not(.jar) { flex: 1; min-width: 0; } .buyrow b { display: block; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; } .buyrow small { font-size: 12.5px; font-weight: 600; color: var(--muted); } .buyrow em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--lime-text); } .buyrow strong { font: 600 20px var(--font-display); color: var(--lime-text); }
+.buyrow { --ga: 28%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 24px; } .buyrow .jar { width: 52px; } .buyrow > span:not(.jar) { flex: 1; min-width: 0; } .buyrow b { display: block; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; } .buyrow small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); } .buyrow em { display: block; margin-top: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--lime-text); } .buyrow strong { font: 600 20px var(--font-display); color: var(--lime-text); }
 .shopn { display: flex; align-items: center; gap: 20px; margin: 10px 4px 22px; } .shopn b { display: flex; align-items: center; font: 600 52px/1 var(--font-display); letter-spacing: -.05em; color: var(--lime-text); } .shopn i .ic { width: 34px; height: 34px; } .shopn span { font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--text-2); } .shopb { display: grid; gap: 10px; margin-top: 18px; }
 
 /* ---------------- конструктор ---------------- */
@@ -465,3 +465,16 @@ html { touch-action: pan-x pan-y; }
 .syncnote { margin: 0 6px; } .syncnote:empty { display: none; }
 .cmore { display: flex; justify-content: center; padding: 16px 0; }
 .cmore[hidden] { display: none; }
+
+/* список покупок: граммы и картинка */
+.gin { position: relative; z-index: 2; display: flex; align-items: center; gap: 2px; width: 84px; margin-top: 8px; padding: 0 12px; height: 36px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line-2); }
+.gin input { width: 100%; text-align: left; min-width: 0; border: 0; background: none; color: var(--text); font: 600 16px var(--font-display); letter-spacing: -.03em; -moz-appearance: textfield; outline: none; }
+.gin input::-webkit-outer-spin-button, .gin input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.gin input::placeholder { color: var(--muted); }
+.gin i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); }
+.gin:focus-within { border-color: var(--lime-text); }
+.shopn--g b small { font-size: 22px; margin-left: 4px; color: var(--muted); }
+.pshare__card--tall { aspect-ratio: auto; height: 56vh; max-height: 56vh; }
+.pshare__card--tall img { width: auto; height: auto; max-width: 100%; max-height: 56vh; }
+.buyrow .gin ~ em { margin-top: 8px; }
+.shopn[hidden] { display: none; }

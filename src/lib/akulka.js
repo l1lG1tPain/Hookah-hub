@@ -7,24 +7,19 @@ import { version } from '../../package.json';
 const SITE = 'https://akulkaprojects.pages.dev';
 const page = (id) => `${SITE}/p/${id}/`;
 const PRODUCTS = [
-    { id: 'budgetit', name: 'Budgetit', color: '#f43f5e', url: 'https://budgetit.app/', text: 'Бюджет с акулкой-помощницей' },
-    { id: 'trackit', name: 'Trackit', color: '#a855f7', url: 'https://l1lg1tpain.github.io/TrackIt/', text: 'Счёт в настольных играх' },
-    { id: 'migry', name: 'Migry', color: '#818cf8', url: 'https://migry-bice.vercel.app/', text: 'Дневник мигрени' },
-    { id: 'teatimer', name: 'TeaTimer', color: '#d6a54a', url: 'https://teatimer-livid.vercel.app/', text: 'Таймер гунфу-ча' },
-    { id: 'achieveit', name: 'AchieveIt', color: '#ff4d64', url: 'https://achieveit.pages.dev/', text: 'Планер, где дела дают уровни' },
-    { id: 'calmcheck', name: 'CalmCheck', color: '#5eead4', url: 'https://calm-check-nine.vercel.app/', text: 'Спокойная проверка дома' },
-    { id: 'ludomania', name: 'Ludomania', color: '#f59e0b', url: 'https://t.me/LUdomania_app_bot', text: 'Кликер с автоматами призов' },
-    { id: 'akulkin', name: 'Akulkin', color: '#22d3ee', url: 'https://akulkin.project-xype.workers.dev/', text: 'Вырасти свою акулку', status: 'Бета' },
-    { id: 'wifix', name: 'WiFix', color: '#38bdf8', url: page('wifix'), text: 'Анализатор эфира Wi-Fi', status: 'Бета' },
-    { id: 'akulka-control', name: 'AkulkaControl', color: '#7457ff', url: page('akulka-control'), text: 'Пульт для сессий AI-агентов', status: 'Скоро' },
-    { id: 'omarchykulka', name: 'OmarchyKulka', color: '#740cf6', url: page('omarchykulka'), text: 'Тема Omarchy с акулкой и Кэт', status: 'Скоро' },
+    { id: 'teatimer', name: 'TeaTimer', color: '#d6a54a', url: 'https://teatimer-livid.vercel.app/', text: 'Какой кальян без чая? Каталог из 100+ чаёв с поиском по вкусу и таймер, который сам ведёт проливы' },
+    { id: 'trackit', name: 'Trackit', color: '#a855f7', url: 'https://l1lg1tpain.github.io/TrackIt/', text: 'Пока прогревается чаша — счёт в настолке' },
+    { id: 'migry', name: 'Migry', color: '#818cf8', url: 'https://migry-bice.vercel.app/', text: 'Дневник мигрени: заметите, от чего гудит голова' },
+    { id: 'achieveit', name: 'AchieveIt', color: '#ff4d64', url: 'https://achieveit.pages.dev/', text: 'Сначала дела, потом кальян. Заслужили' },
+    { id: 'calmcheck', name: 'CalmCheck', color: '#5eead4', url: 'https://calm-check-nine.vercel.app/', text: 'Уголь и утюг точно выключены? Спокойно сидите на сессии' },
+    { id: 'budgetit', name: 'Budgetit', color: '#f43f5e', url: 'https://budgetit.app/', text: 'Сколько ушло на табак и уголь за месяц? Посчитает акулка' },
 ];
 
 export function akulkaBlock() {
     return html`<section class="block akulka">
         <a class="ak-head" href="${SITE}/" target="_blank" rel="noopener noreferrer">
           <img class="ak-fin" src="/icons/akulka/fin.webp" alt="" draggable="false">
-          <div><b>Akulka Projects</b><span>Другие приложения того же разработчика</span></div>
+          <div><b>Akulka Projects</b><span>Что ещё пригодится к кальяну</span></div>
           <i>Все</i>
         </a>
         <div class="ak-list">

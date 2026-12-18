@@ -213,3 +213,74 @@ export async function makeShareCard(x, type, url) {
 
     return PNG(c);
 }
+
+/* осветляем тёмный цвет вкуса, чтобы подпись читалась на тёмном фоне */
+function light(hex) {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), l = (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255, k = l < .62 ? .62 - l + .1 : 0;
+    return '#' + v.map((c) => Math.round(c + (255 - c) * Math.min(.7, k * 1.3)).toString(16).padStart(2, '0')).join('');
+}
+
+/* Список покупок: крупные бренд и название, граммы справа, цвет вкуса слева. Высота растёт с длиной списка */
+export async function makeShopCard(list, url = '') {
+    await document.fonts?.ready;
+    const { tobaccoColor } = await import('./looks.js');
+    const MAX = 12, shown = list.slice(0, MAX), more = list.length - shown.length;
+    const ROW = 128, GAP = 14, TOP = 400, FOOT = 330;
+    const h = Math.max(H, TOP + shown.length * (ROW + GAP) + (more > 0 ? 80 : 0) + FOOT);
+    const c = Object.assign(document.createElement('canvas'), { width: W, height: h });
+    const ctx = c.getContext('2d');
+    const accent = tone('accent', '#ff7a3d'), accent2 = tone('accent-2', '#ffb547');
+    const text = css('--card-text', '#fff6ee'), muted = css('--card-muted', '#b9a595'), text2 = css('--card-text-2', '#d8c7b8');
+    paintBg(ctx, h, .06);
+    ctx.textBaseline = 'alphabetic';
+
+    const total = list.reduce((s, x) => s + (Number(x.g) || 0), 0);
+    ctx.fillStyle = text; ctx.font = '800 72px "Unbounded Variable", sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('Список', 80, 160); ctx.fillStyle = accent; ctx.fillText('покупок', 80, 248);
+    ctx.fillStyle = text2; ctx.font = '700 38px "Manrope Variable", sans-serif';
+    const n = list.length, word = n % 10 === 1 && n % 100 !== 11 ? 'позиция' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'позиции' : 'позиций';
+    ctx.fillText(`${n} ${word} · ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`, 80, 312);
+    if (total) {
+        ctx.textAlign = 'right'; ctx.fillStyle = accent2; ctx.font = '800 120px "Unbounded Variable", sans-serif';
+        const unit = ' г'; ctx.font = '600 52px "Unbounded Variable", sans-serif'; const uw = ctx.measureText(unit).width;
+        ctx.fillStyle = muted; ctx.fillText(unit, W - 80, 250);
+        ctx.font = '800 120px "Unbounded Variable", sans-serif'; ctx.fillStyle = accent2; ctx.fillText(String(total), W - 80 - uw, 250);
+        ctx.font = '700 32px "Manrope Variable", sans-serif'; ctx.fillStyle = muted; ctx.fillText('всего', W - 80, 312);
+        ctx.textAlign = 'left';
+    }
+
+    shown.forEach((x, i) => {
+        const y = TOP + i * (ROW + GAP), col = tobaccoColor({ name: x.n });
+        const g = ctx.createLinearGradient(80, y, W - 80, y + ROW);
+        g.addColorStop(0, col + '55'); g.addColorStop(0.55, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,.04)');
+        rr(ctx, 80, y, W - 160, ROW, 36); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.stroke();
+        rr(ctx, 104, y + 24, 20, ROW - 48, 10); ctx.fillStyle = col; ctx.fill();
+
+        const gx = x.g ? 200 : 0;
+        const maxW = W - 160 - 70 - 24 - gx - 50;
+        ctx.fillStyle = text; let fs = 44; ctx.font = `800 ${fs}px "Manrope Variable", sans-serif`;
+        while (ctx.measureText(x.n).width > maxW && fs > 36) { fs -= 2; ctx.font = `800 ${fs}px "Manrope Variable", sans-serif`; }
+        const two = ctx.measureText(x.n).width > maxW;
+        if (two) { ctx.font = '800 34px "Manrope Variable", sans-serif'; wrap(ctx, x.n, 150, y + 42, maxW, 36, 2); }
+        else ctx.fillText(x.n, 150, y + (x.b ? 62 : 78));
+        if (x.b) { ctx.fillStyle = light(col); ctx.font = '800 32px "Manrope Variable", sans-serif'; ctx.fillText(x.b.slice(0, 30), 150, y + (two ? 118 : 106)); }
+        if (x.g) {
+            ctx.textAlign = 'right'; ctx.font = '600 28px "Unbounded Variable", sans-serif'; const gw = ctx.measureText(' г').width;
+            ctx.fillStyle = muted; ctx.fillText(' г', W - 120, y + 80);
+            ctx.font = '700 52px "Unbounded Variable", sans-serif'; ctx.fillStyle = text; ctx.fillText(String(x.g).replace('.', ','), W - 120 - gw, y + 80);
+            ctx.textAlign = 'left';
+        }
+    });
+    if (more > 0) { ctx.fillStyle = muted; ctx.font = '700 36px "Manrope Variable", sans-serif'; ctx.fillText(`и ещё ${more}…`, 80, TOP + shown.length * (ROW + GAP) + 44); }
+
+    /* подвал */
+    const qs = 190, qy = h - 60 - qs;
+    let tx = 80;
+    if (url) { drawQr(ctx, 80, qy, qs, url, await loadImg('/icons/hub.webp')); tx = 80 + qs + 36; }
+    ctx.fillStyle = text; ctx.font = '800 46px "Unbounded Variable", sans-serif';
+    ctx.fillText('Hookah', tx, qy + 74); ctx.fillStyle = accent; ctx.fillText('Hub', tx + ctx.measureText('Hookah ').width, qy + 74);
+    ctx.fillStyle = muted; ctx.font = '600 30px "Manrope Variable", sans-serif';
+    ctx.fillText('Миксы и табаки с оценками', tx, qy + 122); ctx.fillText('hookahhub.netlify.app', tx, qy + 164);
+    return PNG(c);
+}

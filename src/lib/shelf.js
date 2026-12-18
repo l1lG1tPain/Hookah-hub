@@ -125,4 +125,10 @@ export function toggleShop(brand, name) {
     set(SHOP, rest);
     return added;
 }
+export function setShopGrams(brand, name, g) {
+    const k = keyOf(brand, name), list = shopList(), x = list.find((y) => keyOf(y.b, y.n) === k);
+    if (!x) return;
+    if (g > 0) x.g = Math.min(2000, Math.round(g * 10) / 10); else delete x.g;
+    set(SHOP, list);
+}
 export const clearShop = () => set(SHOP, []);
