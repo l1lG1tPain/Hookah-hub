@@ -6,9 +6,12 @@ const HANDLE = /^[a-z0-9_]{3,20}$/i;
 const SLUG = /^[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// Новые ключи (sb_publishable_…) не JWT: их передают только в apikey, без Bearer
+const authHeaders = (key) => (String(key).startsWith('eyJ') ? { apikey: key, Authorization: `Bearer ${key}` } : { apikey: key });
+
 async function rest(path) {
     const key = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-    const r = await fetch(`${process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const r = await fetch(`${process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL}/rest/v1/${path}`, { headers: authHeaders(key) });
     if (!r.ok) return [];
     return r.json();
 }
@@ -16,7 +19,7 @@ async function rest(path) {
 async function rpc(name, args) {
     const key = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
     const r = await fetch(`${process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL}/rest/v1/rpc/${name}`, {
-        method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+        method: 'POST', headers: { ...authHeaders(key), 'Content-Type': 'application/json' }, body: JSON.stringify(args),
     });
     return r.ok ? r.json() : null;
 }

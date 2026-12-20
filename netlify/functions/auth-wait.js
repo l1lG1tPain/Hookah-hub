@@ -35,20 +35,22 @@ export const handler = async (event) => {
         if (pErr) throw pErr;
         if (!profile?.tg_id) return json(200, { ok: false, error: 'user_not_found' });
 
-        const email = tgEmail(profile.tg_id);
+        const tgId = String(profile.tg_id);
+        let email = tgEmail(tgId);
 
-        // Гарантируем auth-пользователя (при первом входе создаём;
-        // SQL-триггер привяжет его к существующему профилю по tg_id)
-        if (!profile.auth_id) {
+        if (profile.auth_id) {
+            // Вход строго в привязанный аккаунт, а не в тот, у кого совпал адрес
+            const { data: cur, error: uErr } = await admin.auth.admin.getUserById(profile.auth_id);
+            if (uErr) throw uErr;
+            email = cur.user.email;
+        } else {
             const { error: cErr } = await admin.auth.admin.createUser({
                 email,
                 email_confirm: true,
-                user_metadata: {
-                    provider: 'telegram',
-                    tg_id: String(profile.tg_id),
-                    name: profile.name,
-                    avatar_url: profile.avatar_url,
-                },
+                // app_metadata пользователь изменить не может: по этой метке узнаём аккаунт, созданный здесь
+                app_metadata: { tg_id: tgId },
+                // tg_id здесь нужен только базе без миграции 20261221, после неё он игнорируется
+                user_metadata: { provider: 'telegram', tg_id: tgId, name: profile.name, avatar_url: profile.avatar_url },
             });
             if (cErr && !/already|registered|exists/i.test(cErr.message || '')) throw cErr;
         }
@@ -57,8 +59,17 @@ export const handler = async (event) => {
         const { data: link, error: lErr } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
         if (lErr) throw lErr;
 
-        if (!profile.auth_id && link?.user?.id) {
-            await admin.from('users').update({ auth_id: link.user.id, email, provider: 'telegram' }).eq('id', profile.id);
+        if (profile.auth_id) {
+            if (link.user.id !== profile.auth_id) throw new Error('auth user mismatch');
+        } else {
+            // Адрес предсказуем, его мог заранее занять посторонний со своим паролем: такой аккаунт не привязываем
+            if (String(link.user.app_metadata?.tg_id || '') !== tgId) {
+                console.error('auth-wait: telegram email is taken by a foreign auth user', link.user.id);
+                return json(409, { ok: false, error: 'account_conflict' });
+            }
+            const { error: updErr } = await admin.from('users')
+                .update({ auth_id: link.user.id, email, provider: 'telegram' }).eq('id', profile.id);
+            if (updErr) throw updErr;
         }
 
         await admin.from('login_states').update({ status: 'consumed' }).eq('state', state);
