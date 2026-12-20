@@ -53,6 +53,8 @@ const normTobacco = (x) => ({
     avg_score: x.avg_score != null ? Number(x.avg_score) : null,
     created_at: x.created_at,
     dist: distFrom(x),
+    own_votes: Number(x.own_votes ?? x.votes) || 0,
+    ext_votes: Number(x.ext_votes) || 0,
 });
 
 /* ---------------- каталог ---------------- */
@@ -106,7 +108,7 @@ export async function listTobaccos({ q = '', tags = [], brands = [], sort = 'new
     if (brands.length) r = r.in('brand_name', brands);
     if (tags.length) r = r.contains('tags', tags);
     r = sort === 'top'
-        ? r.order('avg_score', { ascending: false, nullsFirst: false }).order('votes', { ascending: false })
+        ? r.order('sort_score', { ascending: false, nullsFirst: false }).order('votes', { ascending: false })
         : sort === 'popular'
             ? r.order('votes', { ascending: false })
             : r.order('created_at', { ascending: false });

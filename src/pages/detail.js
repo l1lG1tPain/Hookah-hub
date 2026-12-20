@@ -107,7 +107,7 @@ export function DetailPage(el, type, id) {
               <section class="panel panel--ember" id="rate">${yourRating()}</section>
               ${x.votes ? html`<section class="panel scorebox">
                 <div class="sec__h"><h2 class="h2">Как оценили</h2><span class="muted small">${hasRating(x) ? votesText(x.votes) : `для рейтинга нужно ещё ${votesLeft(x)}`}</span></div>
-                ${distribution(x.dist, x.votes)}</section>` : ''}
+                ${(x.own_votes ?? x.votes) ? distribution(x.dist, x.own_votes ?? x.votes) : ''}</section>` : ''}
             </aside>
           </div>
         </article>`);
@@ -123,7 +123,7 @@ export function DetailPage(el, type, id) {
             const lines = [`${type === 'mix' ? 'Микс' : 'Табак'} «${x.name}»${hasRating(x) ? ` — ${fmtScore(x.avg_score)}/5` : ''}`];
             if (x.brand_name) lines.push(`${x.brand_name}${x.line_name ? ' · ' + x.line_name : ''}`);
             if (x.ingredients?.length) lines.push('', ...x.ingredients.map((i) => `▸ ${i.brand ? i.brand + ' ' : ''}${i.tobacco || i.custom_title} — ${i.percent}%`));
-            if (hasRating(x)) lines.push('', `${votesText(x.votes)} на Hookah Hub`);
+            if (hasRating(x)) lines.push('', `${votesText(x.votes)}${x.ext_votes ? '' : ' на Hookah Hub'}`);
             lines.push('', 'Забьём?');
             shareLink({ title: x.name, text: lines.join('\n'), url: shareUrl(type, id), item: x, type });
         };

@@ -272,6 +272,7 @@ supabase/
   `description` и `line_name` добавлены 2026-11-07; фронт читает их через `select('*')` и выводит с коммита `0c3ce5d`
   (нормализация в `api.js`, eyebrow и блок «Описание» в `detail.js`).
 - `mix_ingredients_api`: `mix_id, pos, percent, brand, tobacco, custom_title`.
+- Внешние оценки (миграция `20261220_external_ratings`): таблица `tobacco_external_ratings` (RLS, без доступа клиентам); `tobaccos_api.votes/avg_score` = свои + внешние (без своих оценок балл равен внешнему; источник клиентам не отдаётся и в UI не называется), добавлены `own_votes, ext_votes, sort_score`; заливка — `supabase/seed/20261220_import.py`.
 - `mix_rating_stats`, `tobacco_rating_stats`, `mixes_api`: служебные и старые.
 - `venues_api`: `id, slug, name, logo_url, city, verified, mixes_count` — незаархивированные заведения.
 

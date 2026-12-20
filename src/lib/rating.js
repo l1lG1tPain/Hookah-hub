@@ -5,7 +5,7 @@
 export const MIN_VOTES = 3;
 export const PRIOR_M = 5;
 
-export const hasRating = (x) => (x?.votes || 0) >= MIN_VOTES && x.avg_score != null;
+export const hasRating = (x) => ((x?.votes || 0) >= MIN_VOTES || x?.ext_votes > 0) && x.avg_score != null;
 export const votesLeft = (x) => Math.max(0, MIN_VOTES - (x?.votes || 0));
 
 export function catalogMean(items) {
