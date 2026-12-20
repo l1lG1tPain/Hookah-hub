@@ -181,11 +181,12 @@ async function handleHelp(msg, profileUrl) {
 
 export const handler = async (event) => {
     try {
-        // (Опционально) жёсткая проверка секрета вебхука
+        // Запрос принимаем только от Telegram: секрет задан в setWebhook (secret_token).
+        // Без секрета отклоняем всё, иначе подтверждение входа можно подделать.
         const secret = process.env.TG_WEBHOOK_SECRET;
-        if (secret) {
-            const got = event.headers['x-telegram-bot-api-secret-token'];
-            if (got !== secret) return { statusCode: 200, body: 'ok' };
+        if (!secret) console.error('tg-webhook: TG_WEBHOOK_SECRET is not set');
+        if (!secret || event.headers['x-telegram-bot-api-secret-token'] !== secret) {
+            return { statusCode: 401, body: 'unauthorized' };
         }
 
         if (event.httpMethod !== 'POST') {
